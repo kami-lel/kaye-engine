@@ -20,7 +20,7 @@ through a Python API and a CLI.
 |---|---|
 | language | Python `>=3.11` |
 | distribution / import name | `kaye-engine` / `kaye_engine` |
-| dependencies | `anytree`, `json5`, `kamilog`, `pyahocorasick`, `pyyaml` |
+| dependencies | `anytree`, `kamilog`, `pyahocorasick`, `pyyaml` |
 | entry point | `kaye-engine` console script → `kaye_engine.__main__:main` |
 
 ## Personalization Boundary
