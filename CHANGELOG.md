@@ -27,11 +27,20 @@ manually add chat & coder, instead by data structure
 
 ### Added
 
+- 4 widget affordances with `Claude:` variants: `chart-display`, `quiz-display`, `translation-display`, `sports-data-fetch`
+
 ### Changed
+
+- widget & display `Claude:` variants renamed kebab-case, version suffix dropped; `Claude:places_search` → `Claude:places-search`
+
+> [!WARNING]
+> Breaking: corpus sidecars naming old widget variants stop matching; rename before upgrading: `Claude:visualize:show_widget` → `Claude:show-widget`, `Claude:places_map_display_v0` → `Claude:places-map-display`, `Claude:places_list_display_v0` → `Claude:places-list-display`, `Claude:recipe_display_v0` → `Claude:recipe-display`, `Claude:itinerary_display_v0` → `Claude:itinerary-display`, `Claude:step_card_display_v0` → `Claude:step-card-display`, `Claude:options_card_display_v0` → `Claude:options-card-display`, `Claude:comparison_card_display_v0` → `Claude:comparison-card-display`, `Claude:featured_card_display_v0` → `Claude:featured-card-display`, `Claude:product_carousel_display_v0` → `Claude:product-carousel-display`, `Claude:link_preview_display_v0` → `Claude:link-preview-display`, `Claude:weather_fetch` → `Claude:weather-fetch`, `Claude:message_compose_v1` → `Claude:message-compose`, `Claude:places_search` → `Claude:places-search`; `Claude:widgets~` gone
 
 ### Deprecated
 
 ### Removed
+
+- `Claude:widgets~` bundle under `chat-utility`, replaced by the 4 own variants
 
 ### Fixed
 

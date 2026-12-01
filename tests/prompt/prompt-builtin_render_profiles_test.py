@@ -30,6 +30,22 @@ from tests.consumer_helper import isolated_render_profiles
 
 _IDENTITY_NAMES = ("for Claude", "for Claude VSC")
 _RETIRED_NAMES = ("chat", "cowork", "code", "vsc", "ioschat")
+_RENAMED_WIDGET_VARIANTS = (
+    "Claude:show-widget",
+    "Claude:comparison-card-display",
+    "Claude:featured-card-display",
+    "Claude:product-carousel-display",
+    "Claude:itinerary-display",
+    "Claude:link-preview-display",
+    "Claude:message-compose",
+    "Claude:options-card-display",
+    "Claude:step-card-display",
+    "Claude:places-list-display",
+    "Claude:places-map-display",
+    "Claude:recipe-display",
+    "Claude:weather-fetch",
+    "Claude:places-search",
+)
 
 
 def _profile(name):
@@ -49,8 +65,12 @@ class TestAffordances:
 
     def test_claude_profile_carries_chat_and_code_tools(_):
         assert "Claude:Skill" in CLAUDE_PROFILE.variants
-        assert "Claude:weather_fetch" in CLAUDE_PROFILE.variants
+        assert "Claude:weather-fetch" in CLAUDE_PROFILE.variants
         assert "Claude:ReportFindings" in CLAUDE_PROFILE.variants
+
+    @pytest.mark.parametrize("name", _RENAMED_WIDGET_VARIANTS)
+    def test_claude_profile_carries_renamed_widget_variant(_, name):
+        assert name in CLAUDE_PROFILE.variants
 
     def test_claude_profile_carries_ios_calendar(_):
         for name in (
@@ -70,7 +90,7 @@ class TestAffordances:
         assert "Claude:getDiagnostics" in VSC_PROFILE.variants
         assert "Claude:Agent~" in VSC_PROFILE.variants
         assert "Claude:PowerShell" not in VSC_PROFILE.variants
-        assert "Claude:weather_fetch" not in VSC_PROFILE.variants
+        assert "Claude:weather-fetch" not in VSC_PROFILE.variants
 
     @pytest.mark.parametrize("profile", [CLAUDE_PROFILE, VSC_PROFILE])
     def test_git_and_image_model_on_every_claude_surface(_, profile):
@@ -304,12 +324,47 @@ class TestSessionAndSchedulingVariants:
             ("app-management", "Claude:ccd_view~"),
             ("app-management", "Claude:ccd_window~"),
             ("chat-utility", "Claude:claude_ai~"),
-            ("chat-utility", "Claude:widgets~"),
         ],
     )
     def test_variant_registered_under_affordance(_, affordance, variant):
         assert variant in AFFORDANCE_GROUPS[affordance]
         assert variant_registry[variant].affordance_name == affordance
+
+
+class TestNewWidgetVariants:
+
+    @pytest.mark.parametrize(
+        "affordance, variant",
+        [
+            ("chart-display", "Claude:chart-display"),
+            ("quiz-display", "Claude:quiz-display"),
+            ("translation-display", "Claude:translation-display"),
+            ("sports-data-fetch", "Claude:fetch-sports-data"),
+        ],
+    )
+    def test_variant_registered_under_affordance(_, affordance, variant):
+        assert variant in AFFORDANCE_GROUPS[affordance]
+        assert variant_registry[variant].affordance_name == affordance
+
+    @pytest.mark.parametrize(
+        "variant",
+        [
+            "Claude:chart-display",
+            "Claude:quiz-display",
+            "Claude:translation-display",
+            "Claude:fetch-sports-data",
+        ],
+    )
+    def test_variant_in_claude_profile_not_in_vsc(_, variant):
+        assert variant in CLAUDE_PROFILE.variants
+        assert variant not in VSC_PROFILE.variants
+
+
+class TestRemovedWidgetBundle:
+
+    def test_widgets_bundle_unregistered(_):
+        assert "Claude:widgets~" not in variant_registry
+        assert "Claude:widgets~" not in AFFORDANCE_GROUPS["chat-utility"]
 
 
 class TestHermesVariants:
@@ -355,8 +410,8 @@ class TestHermesVariants:
 class TestBuiltinRemarks:
 
     def test_counts(_):
-        assert len(BUILTIN_AFFORDANCES) == 59
-        assert sum(len(v) for _, v in BUILTIN_AFFORDANCES.values()) == 136
+        assert len(BUILTIN_AFFORDANCES) == 63
+        assert sum(len(v) for _, v in BUILTIN_AFFORDANCES.values()) == 139
 
     def test_affordance_groups_derived_from_data(_):
         assert AFFORDANCE_GROUPS == {

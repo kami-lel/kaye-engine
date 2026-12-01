@@ -125,43 +125,43 @@ BUILTIN_AFFORDANCES = {
     "places-map-display": (
         "show places on a map",
         {
-            "Claude:places_map_display_v0": "show map of places",
+            "Claude:places-map-display": "show map of places",
         },
     ),
     "places-list-display": (
         "show places as a list",
         {
-            "Claude:places_list_display_v0": "show list of places",
+            "Claude:places-list-display": "show list of places",
         },
     ),
     "recipe-display": (
         "show recipe card",
         {
-            "Claude:recipe_display_v0": "show scalable recipe card",
+            "Claude:recipe-display": "show scalable recipe card",
         },
     ),
     "itinerary-display": (
         "show travel itinerary card",
         {
-            "Claude:itinerary_display_v0": "show day-by-day itinerary",
+            "Claude:itinerary-display": "show day-by-day itinerary",
         },
     ),
     "step-card-display": (
         "show step-by-step card",
         {
-            "Claude:step_card_display_v0": "show numbered steps",
+            "Claude:step-card-display": "show numbered steps",
         },
     ),
     "options-card-display": (
         "show alternatives card",
         {
-            "Claude:options_card_display_v0": "show multi-approach options",
+            "Claude:options-card-display": "show multi-approach options",
         },
     ),
     "comparison-card-display": (
         "show product comparison card",
         {
-            "Claude:comparison_card_display_v0": (
+            "Claude:comparison-card-display": (
                 "show side-by-side comparison"
             ),
         },
@@ -169,25 +169,49 @@ BUILTIN_AFFORDANCES = {
     "featured-card-display": (
         "show best-pick product card",
         {
-            "Claude:featured_card_display_v0": "show single best pick",
+            "Claude:featured-card-display": "show single best pick",
         },
     ),
     "product-carousel-display": (
         "show product carousel",
         {
-            "Claude:product_carousel_display_v0": "show paged products",
+            "Claude:product-carousel-display": "show paged products",
         },
     ),
     "link-preview-display": (
         "show link preview cards",
         {
-            "Claude:link_preview_display_v0": "show external link previews",
+            "Claude:link-preview-display": "show external link previews",
         },
     ),
     "visualize-show-widget": (
         "render inline diagram or widget",
         {
-            "Claude:visualize:show_widget": "render inline SVG or HTML",
+            "Claude:show-widget": "render inline SVG or HTML",
+        },
+    ),
+    "chart-display": (
+        "show chart",
+        {
+            "Claude:chart-display": "show inline chart",
+        },
+    ),
+    "quiz-display": (
+        "show quiz",
+        {
+            "Claude:quiz-display": "show interactive quiz",
+        },
+    ),
+    "translation-display": (
+        "show translation card",
+        {
+            "Claude:translation-display": "show translated text card",
+        },
+    ),
+    "sports-data-fetch": (
+        "fetch sports data",
+        {
+            "Claude:fetch-sports-data": "look up scores, standings",
         },
     ),
     "artifact": (
@@ -206,19 +230,19 @@ BUILTIN_AFFORDANCES = {
     "weather-fetch": (
         "fetch weather by location",
         {
-            "Claude:weather_fetch": "look up weather",
+            "Claude:weather-fetch": "look up weather",
         },
     ),
     "places-search": (
         "search places",
         {
-            "Claude:places_search": "search Google Places",
+            "Claude:places-search": "search Google Places",
         },
     ),
     "message-compose": (
         "draft messages",
         {
-            "Claude:message_compose_v1": "draft email, Slack, text",
+            "Claude:message-compose": "draft email, Slack, text",
         },
     ),
     "web": (
@@ -418,7 +442,6 @@ BUILTIN_AFFORDANCES = {
         "use chat app utilities",
         {
             "Claude:claude_ai~": "time, location, image search, research",
-            "Claude:widgets~": "sports data, quiz, translation, chart",
         },
     ),
     "browser-vault": (
