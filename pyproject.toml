@@ -13,7 +13,6 @@ authors = [
 requires-python = ">=3.11"
 dependencies = [
     "anytree>=2.13,<3",
-    "json5>=0.17,<1",
     "kamilog @ git+https://github.com/kami-lel/kamilog.git@v3.0.1",
     "pyahocorasick>=2.3,<3",
     "pyyaml>=6.0,<7",
@@ -41,5 +40,4 @@ include = ["kaye_engine*"]
 exclude = ["build*", "tests*", "dify_studio*", "examples*", "scripts*"]
 
 [tool.setuptools.package-data]
-"*" = ["permission_cmds.jsonc"]
 "kaye_engine.cli.github_release" = ["installer_templates/*"]
