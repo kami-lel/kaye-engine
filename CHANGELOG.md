@@ -37,7 +37,34 @@ manually add chat & coder, instead by data structure
 
 ### Security
 
-[unreleased]: https://github.com/kami-lel/kaye-engine/compare/v13.0.2...dev
+[unreleased]: https://github.com/kami-lel/kaye-engine/compare/v13.0.3...dev
+
+## [13.0.3] - 2026-12-01
+
+### Added
+
+- 4 widget affordances with `Claude:` variants: `chart-display`, `quiz-display`, `translation-display`, `sports-data-fetch`
+
+### Changed
+
+- widget & display `Claude:` variants renamed kebab-case, version suffix dropped; `Claude:places_search` → `Claude:places-search`
+
+> [!WARNING]
+> Breaking: corpus sidecars naming old widget variants stop matching; rename before upgrading: `Claude:visualize:show_widget` → `Claude:show-widget`, `Claude:places_map_display_v0` → `Claude:places-map-display`, `Claude:places_list_display_v0` → `Claude:places-list-display`, `Claude:recipe_display_v0` → `Claude:recipe-display`, `Claude:itinerary_display_v0` → `Claude:itinerary-display`, `Claude:step_card_display_v0` → `Claude:step-card-display`, `Claude:options_card_display_v0` → `Claude:options-card-display`, `Claude:comparison_card_display_v0` → `Claude:comparison-card-display`, `Claude:featured_card_display_v0` → `Claude:featured-card-display`, `Claude:product_carousel_display_v0` → `Claude:product-carousel-display`, `Claude:link_preview_display_v0` → `Claude:link-preview-display`, `Claude:weather_fetch` → `Claude:weather-fetch`, `Claude:message_compose_v1` → `Claude:message-compose`, `Claude:places_search` → `Claude:places-search`; `Claude:widgets~` gone
+
+### Removed
+
+- `Claude:widgets~` bundle under `chat-utility`, replaced by the 4 own variants
+- dead `settings.json` permission override: `update_settings_json`, `permission_cmds.jsonc`, and the `json5` dependency
+
+### Fixed
+
+- VS Code installers (`vs-code-extension`, Windows `.zip`, Linux `.run`) edit `settings.json` as text: keys differing by case, empty keys, indent, escapes, CRLF and a BOM survive; Windows PowerShell 5.1 rejected or rewrote them, and the Python and Linux routes rejected a BOM
+- a locked old marketplace folder no longer aborts the install before `settings.json` is written; the leftover `.o-*` folder is reported
+- a `directory` marketplace entry with a stale `source.path` is updated; any other entry is kept
+- deep marketplace trees install past Windows `MAX_PATH`; temp folders renamed `.n-` and `.o-`
+
+[13.0.3]: https://github.com/kami-lel/kaye-engine/compare/v13.0.2...v13.0.3
 
 ## [13.0.2] - 2026-11-23
 

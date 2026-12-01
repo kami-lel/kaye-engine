@@ -67,7 +67,7 @@ merge.
 | `kaye_engine/cli/skill/` | `tests/cli/skill/` |
 | `kaye_engine/cli/github_release/` | `tests/cli/github_release_test.py`, `tests/cli/github_release_installer_windows_test.py`, `tests/cli/github_release_installer_linux_test.py`, `tests/cli/github_release_parity_test.py`, `tests/cli/dry_run_test.py` |
 | `kaye_engine/cli/github_marketplace/` | `tests/cli/github_marketplace_test.py`, `tests/cli/dry_run_test.py` |
-| `kaye_engine/cli/claude/vs_code/` | `tests/cli/claude/vs_code_payload_test.py`, `tests/cli/claude/vs_code_export_test.py`, `tests/cli/claude/vs_code_place_test.py`, `tests/cli/claude/vs_code_settings_test.py`, `tests/cli/dry_run_test.py` |
+| `kaye_engine/cli/claude/vs_code/` | `tests/cli/claude/vs_code_payload_test.py`, `tests/cli/claude/vs_code_export_test.py`, `tests/cli/claude/vs_code_place_test.py`, `tests/cli/claude/settings_text_test.py`, `tests/cli/github_release_installer_linux_test.py`, `tests/cli/dry_run_test.py` |
 | `kaye_engine/cli/claude/skills/` | `tests/cli/cli_main_test.py`, `tests/cli/dry_run_test.py` |
 | `kaye_engine/cli/plugin_platform/` | `tests/cli/plugin_platform/`, `tests/cli/claude/plugin_consumers_test.py`, `tests/cli/hermes/`, `tests/cli/github_release_test.py` |
 | `kaye_engine/skill/` | `tests/skill/`, plus `tests/cli/open_webui/skill_form_test.py` (reads `Skill`) |
@@ -193,7 +193,10 @@ list in [CONTEXT.md](CONTEXT.md).
   through
   [docs/installer-algorithm-doc.md](docs/installer-algorithm-doc.md); mirror
   it in every implementer and keep
-  `tests/cli/github_release_parity_test.py` green
+  `tests/cli/github_release_parity_test.py` green; the settings merge in
+  `vs_code/settings_text.py` is embedded verbatim in `install.sh` (a test
+  keeps them equal) and ported to the `.ps1`, all held to
+  `tests/cli/settings-merge-vectors.json`
 
 ## Registering a Blueprint
 

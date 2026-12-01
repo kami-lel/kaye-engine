@@ -55,6 +55,12 @@ def _settings(claude):
     return json.loads((claude / "settings.json").read_text(encoding="utf-8"))
 
 
+def _settings_bom(claude):
+    return json.loads(
+        (claude / "settings.json").read_text(encoding="utf-8-sig")
+    )
+
+
 def _baks(claude):
     return sorted(claude.glob("CLAUDE.md.*.bak"))
 
@@ -187,7 +193,7 @@ class TestSettings:
             "pb@mk": True,
         }
 
-    def test_existing_marketplace_entry_is_kept(_, payload, claude):
+    def test_stale_directory_path_is_updated(_, payload, claude):
         claude.mkdir()
         other = {"source": {"source": "directory", "path": "/elsewhere"}}
         (claude / "settings.json").write_text(
@@ -197,7 +203,49 @@ class TestSettings:
 
         place_vs_code_payload(payload, claude)
 
+        entry = _settings(claude)["extraKnownMarketplaces"][NAME]
+        assert entry["source"]["path"] == str((claude / NAME).resolve())
+
+    def test_non_directory_marketplace_entry_is_kept(_, payload, claude):
+        claude.mkdir()
+        other = {"source": {"source": "github", "repo": "x/y"}}
+        (claude / "settings.json").write_text(
+            json.dumps({"extraKnownMarketplaces": {NAME: other}}),
+            encoding="utf-8",
+        )
+
+        place_vs_code_payload(payload, claude)
+
         assert _settings(claude)["extraKnownMarketplaces"][NAME] == other
+
+    def test_bom_settings_are_read_and_the_bom_kept(_, payload, claude):
+        claude.mkdir()
+        (claude / "settings.json").write_bytes(
+            b'\xef\xbb\xbf{"model": "x"}'
+        )
+
+        place_vs_code_payload(payload, claude)
+
+        raw = (claude / "settings.json").read_bytes()
+        assert raw.startswith(b"\xef\xbb\xbf{")
+        assert json.loads(raw.decode("utf-8-sig"))["model"] == "x"
+        assert "pa@mk" in _settings_bom(claude)["enabledPlugins"]
+
+    def test_unrelated_text_survives_byte_for_byte(_, payload, claude):
+        claude.mkdir()
+        head = '{\r\n\t"a": 1,\r\n\t"A": "it\'s <b> \\u00e9",\r\n\t"": 2\r\n'
+        (claude / "settings.json").write_text(
+            head + "}\r\n", encoding="utf-8", newline=""
+        )
+
+        place_vs_code_payload(payload, claude)
+
+        raw = (claude / "settings.json").read_bytes().decode("utf-8")
+        assert raw.startswith(head.rstrip("\r\n").replace(
+            '"": 2', '"": 2'
+        ))
+        assert "\n" not in raw.replace("\r\n", "")
+        assert _settings(claude)["A"] == "it's <b> \u00e9"
 
     def test_unchanged_settings_are_not_rewritten(_, payload, claude):
         place_vs_code_payload(payload, claude)
@@ -412,7 +460,7 @@ class TestLogOutput:
 
         swap = [
             (b, m.split()[0]) for _lv, b, m in _lines(caplog)
-            if ".new-" in m or ".old-" in m
+            if ".n-" in m or ".o-" in m
         ]
         assert swap == [
             (("tmp",), "create"),
@@ -513,3 +561,48 @@ class TestLogOutput:
         assert (
             claude / NAME / "plugins" / "pa" / "skills" / "x" / "SKILL.md"
         ).read_text(encoding="utf-8") == "1"
+
+
+class TestLockedFolder:
+
+    def test_undeletable_old_folder_warns_and_settings_still_land(
+        _, tmp_path, claude, caplog, monkeypatch
+    ):
+        place_vs_code_payload(_payload(tmp_path / "a", skill="1"), claude)
+        (claude / "settings.json").unlink()
+        real_rmtree = __import__("shutil").rmtree
+
+        def locked(path, *args, **kwargs):
+            if ".o-" in str(path):
+                raise PermissionError("in use")
+            return real_rmtree(path, *args, **kwargs)
+
+        monkeypatch.setattr(
+            "kaye_engine.cli.claude.vs_code.place.shutil.rmtree", locked
+        )
+
+        place_vs_code_payload(_payload(tmp_path / "b", skill="2"), claude)
+
+        assert "pa@mk" in _settings(claude)["enabledPlugins"]
+        assert [p.name for p in claude.glob("mk.o-*")]
+        assert any(
+            "could not delete" in r.getMessage()
+            and r.levelno == logging.WARNING
+            for r in caplog.records
+        )
+
+    def test_settings_failure_says_a_rerun_is_safe(
+        _, payload, claude, caplog, monkeypatch
+    ):
+        monkeypatch.setattr(
+            "kaye_engine.cli.claude.vs_code.place.merge_settings_text",
+            lambda *a: (_ for _ in ()).throw(SystemExit(1)),
+        )
+
+        with pytest.raises(SystemExit):
+            place_vs_code_payload(payload, claude)
+
+        assert any(
+            "a rerun is safe" in r.getMessage() for r in caplog.records
+        )
+        assert (claude / "CLAUDE.md").is_file()

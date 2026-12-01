@@ -18,8 +18,6 @@ from kaye_engine.deed import tmp_deeds, tmp_roots
 from .payload import generate_vs_code_payload
 from .place import place_vs_code_payload
 
-# from .settings import update_settings_json
-
 # logger  ######################################################################
 logger = kamilog.getLogger(LOGGER_CLAUDE_NAME)
 
@@ -55,12 +53,5 @@ def export_vs_code_extension(claude_folder, *, render_profile=None):
         logger.enter("publish payload into " + str(claude_folder))
         with tmp_roots(tmp):
             marketplace_path = place_vs_code_payload(tmp, claude_folder)
-
-    # hack hack disabled permission override, reverted to system default
-    # logger.debug("update settings for git command permissions")
-    # settings_path = update_settings_json(claude_folder)
-    # logger.succ(
-    #     "update settings for git command permissions:\t" + str(settings_path)
-    # )
 
     return marketplace_path

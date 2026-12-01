@@ -28,6 +28,13 @@ from kaye_engine.cli.github_release.installer_stage import (
 )
 
 from tests.cli.github_release_installer_windows_test import fake_payload
+from tests.cli.settings_vectors_helper import (
+    CASE_IDS,
+    CASES,
+    expected_bytes,
+    input_bytes,
+    vector_payload,
+)
 
 _MARKER = b"\n# __PAYLOAD_BELOW__\n"
 _CONSUMER_NAMES = ("kaye-library", "pkg-three", "pkg-one", "pkg-two")
@@ -224,3 +231,59 @@ class TestRunUnderTempHome:
         )
 
         assert list(tmpdir.iterdir()) == []
+
+
+class TestSettingsMerge:
+
+    def test_embedded_merge_equals_the_module(_):
+        module = (
+            Path(__file__).parents[2]
+            / "kaye_engine/cli/claude/vs_code/settings_text.py"
+        ).read_text(encoding="utf-8")
+        embedded = get_installer_template_path(
+            LINUX_TEMPLATE_NAME
+        ).read_text(encoding="utf-8")
+
+        block = embedded.split("# >>> settings_text\n")[1].split(
+            "# <<< settings_text"
+        )[0]
+
+        assert block.rstrip("\n") == module[
+            module.index("MARKETS_KEY = "):
+        ].rstrip("\n")
+
+    @pytest.mark.parametrize("case", CASES, ids=CASE_IDS)
+    def test_vector(_, case, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            installer_stage, "generate_vs_code_payload", vector_payload
+        )
+        run_file = tmp_path / "inst.run"
+        build_linux_installer(run_file)
+        home = tmp_path / "home"
+        claude = home / ".claude"
+        claude.mkdir(parents=True)
+        raw = input_bytes(case)
+        market = (claude / "mk").resolve()
+        if raw is not None:
+            (claude / "settings.json").write_bytes(
+                raw.replace(b"@PATH@", str(market).encode("utf-8"))
+            )
+
+        result = run_installer(run_file, home)
+
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert (claude / "settings.json").read_bytes() == expected_bytes(
+            case, market
+        )
+
+    def test_bom_settings_are_accepted(_, run_file, tmp_path):
+        claude = tmp_path / "home" / ".claude"
+        claude.mkdir(parents=True)
+        (claude / "settings.json").write_bytes(b'\xef\xbb\xbf{"a": 1}')
+
+        result = run_installer(run_file, tmp_path / "home")
+
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert (claude / "settings.json").read_bytes().startswith(
+            b'\xef\xbb\xbf{"a": 1,'
+        )
