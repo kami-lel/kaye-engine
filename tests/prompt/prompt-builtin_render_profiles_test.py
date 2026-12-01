@@ -30,6 +30,22 @@ from tests.consumer_helper import isolated_render_profiles
 
 _IDENTITY_NAMES = ("for Claude", "for Claude VSC")
 _RETIRED_NAMES = ("chat", "cowork", "code", "vsc", "ioschat")
+_RENAMED_WIDGET_VARIANTS = (
+    "Claude:show-widget",
+    "Claude:comparison-card-display",
+    "Claude:featured-card-display",
+    "Claude:product-carousel-display",
+    "Claude:itinerary-display",
+    "Claude:link-preview-display",
+    "Claude:message-compose",
+    "Claude:options-card-display",
+    "Claude:step-card-display",
+    "Claude:places-list-display",
+    "Claude:places-map-display",
+    "Claude:recipe-display",
+    "Claude:weather-fetch",
+    "Claude:places-search",
+)
 
 
 def _profile(name):
@@ -49,8 +65,12 @@ class TestAffordances:
 
     def test_claude_profile_carries_chat_and_code_tools(_):
         assert "Claude:Skill" in CLAUDE_PROFILE.variants
-        assert "Claude:weather_fetch" in CLAUDE_PROFILE.variants
+        assert "Claude:weather-fetch" in CLAUDE_PROFILE.variants
         assert "Claude:ReportFindings" in CLAUDE_PROFILE.variants
+
+    @pytest.mark.parametrize("name", _RENAMED_WIDGET_VARIANTS)
+    def test_claude_profile_carries_renamed_widget_variant(_, name):
+        assert name in CLAUDE_PROFILE.variants
 
     def test_claude_profile_carries_ios_calendar(_):
         for name in (
@@ -70,7 +90,7 @@ class TestAffordances:
         assert "Claude:getDiagnostics" in VSC_PROFILE.variants
         assert "Claude:Agent~" in VSC_PROFILE.variants
         assert "Claude:PowerShell" not in VSC_PROFILE.variants
-        assert "Claude:weather_fetch" not in VSC_PROFILE.variants
+        assert "Claude:weather-fetch" not in VSC_PROFILE.variants
 
     @pytest.mark.parametrize("profile", [CLAUDE_PROFILE, VSC_PROFILE])
     def test_git_and_image_model_on_every_claude_surface(_, profile):
