@@ -7,53 +7,42 @@ merge_settings_text, driven by tests/cli/settings-merge-vectors.json
 """
 
 import json
-from pathlib import Path
 
 import pytest
 
 from kaye_engine.cli.claude.vs_code.settings_text import merge_settings_text
 
+from tests.cli.settings_vectors_helper import (
+    CASE_IDS,
+    CASES,
+    VECTORS,
+    expected_bytes,
+    input_bytes,
+)
+
 PATH = "/home/u/.claude/mk"
-_VECTORS = json.loads(
-    (Path(__file__).parent.parent / "settings-merge-vectors.json").read_text(
-        encoding="utf-8"
-    )
-)
 
 
-def _join(lines, eol, final_eol):
-    return eol.join(lines) + (eol if final_eol else "")
-
-
-@pytest.mark.parametrize(
-    "case", _VECTORS["cases"], ids=[c["name"] for c in _VECTORS["cases"]]
-)
+@pytest.mark.parametrize("case", CASES, ids=CASE_IDS)
 def test_vector(case):
-    eol = case["eol"]
-    if case["input_lines"] is None:
-        text = ""
-    else:
-        text = _join(case["input_lines"], eol, case["final_eol"])
-    final = case.get("expected_final_eol", case["final_eol"])
-    if case["input_lines"] is None:
-        final = True
-    expected = _join(case["expected_lines"], eol, final)
+    raw = input_bytes(case)
+    text = "" if raw is None else raw.decode("utf-8").lstrip("\ufeff")
+    text = text.replace("@PATH@", PATH)
+    want = expected_bytes(case, PATH).decode("utf-8").lstrip("\ufeff")
 
     result = merge_settings_text(
-        text, _VECTORS["name"], _VECTORS["plugins"], PATH
+        text, VECTORS["name"], VECTORS["plugins"], PATH
     )
 
-    assert result.text == expected.replace("@PATH@", PATH)
+    assert result.text == want
     json.loads(result.text)
 
 
 class TestResult:
 
     def test_complete_text_adds_nothing(_):
-        case = next(
-            c for c in _VECTORS["cases"] if c["name"].startswith("complete")
-        )
-        text = _join(case["input_lines"], "\n", True).replace("@PATH@", PATH)
+        case = next(c for c in CASES if c["name"].startswith("complete"))
+        text = input_bytes(case).decode("utf-8").replace("@PATH@", PATH)
 
         result = merge_settings_text(text, "mk", ["p1", "p2"], PATH)
 
