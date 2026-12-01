@@ -18,8 +18,6 @@ from kaye_engine.deed import tmp_deeds, tmp_roots
 from .payload import generate_vs_code_payload
 from .place import place_vs_code_payload
 
-# from .settings import update_settings_json
-
 # logger  ######################################################################
 logger = kamilog.getLogger(LOGGER_CLAUDE_NAME)
 
