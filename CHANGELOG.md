@@ -43,6 +43,7 @@ manually add chat & coder, instead by data structure
 ### Removed
 
 - `Claude:widgets~` bundle under `chat-utility`, replaced by the 4 own variants
+- dead `settings.json` permission override: `update_settings_json`, `permission_cmds.jsonc`, and the `json5` dependency
 
 ### Fixed
 
