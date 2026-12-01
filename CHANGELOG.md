@@ -3,8 +3,6 @@
 [^format]
 
 <!--
-Bug vsc plugin installing logic is wrong
-
 todo organize exportable registry,
 such that not all calling export all exportable
 
@@ -46,6 +44,11 @@ manually add chat & coder, instead by data structure
 - dead `settings.json` permission override: `update_settings_json`, `permission_cmds.jsonc`, and the `json5` dependency
 
 ### Fixed
+
+- VS Code installers (`vs-code-extension`, Windows `.zip`, Linux `.run`) edit `settings.json` as text: keys differing by case, empty keys, indent, escapes, CRLF and a BOM survive; Windows PowerShell 5.1 rejected or rewrote them, and the Python and Linux routes rejected a BOM
+- a locked old marketplace folder no longer aborts the install before `settings.json` is written; the leftover `.o-*` folder is reported
+- a `directory` marketplace entry with a stale `source.path` is updated; any other entry is kept
+- deep marketplace trees install past Windows `MAX_PATH`; temp folders renamed `.n-` and `.o-`
 
 ### Security
 

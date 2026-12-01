@@ -20,6 +20,11 @@ import kamilog
 from kaye_engine.badge import NEW_BADGE, OWR_BADGE, DEL_BADGE, UNDO_BADGE
 from kaye_engine.cli.claude import LOGGER_CLAUDE_NAME
 from kaye_engine.cli.dry_run import is_dry_run
+from kaye_engine.cli.claude.vs_code.settings_text import (
+    MARKETS_KEY,
+    PLUGINS_KEY,
+    merge_settings_text,
+)
 from kaye_engine.deed import track
 
 __all__ = ("place_vs_code_payload",)
@@ -29,7 +34,8 @@ logger = kamilog.getLogger(LOGGER_CLAUDE_NAME)
 
 # constants  ###################################################################
 _MARKETPLACE_JSON = Path(".claude-plugin") / "marketplace.json"
-_SETTINGS_KEYS = ("extraKnownMarketplaces", "enabledPlugins")
+_SETTINGS_KEYS = (MARKETS_KEY, PLUGINS_KEY)
+_BOM = "\ufeff"
 
 
 # Public API  ##################################################################
@@ -40,9 +46,10 @@ def place_vs_code_payload(payload_folder, claude_folder):
     backs up a differing ``CLAUDE.md`` to ``CLAUDE.md.TS.bak`` then
     replaces it, swaps the marketplace folder in through a sibling temp
     name, and adds the marketplace and its plugins to ``settings.json``
-    (``extraKnownMarketplaces``, ``enabledPlugins``), never changing a key
-    already there; every input is checked before the first write; under a
-    dry run the same verdicts are reported and nothing is written
+    (``extraKnownMarketplaces``, ``enabledPlugins``) by a text edit that
+    leaves every other byte alone, see :func:`merge_settings_text`; every
+    input is checked before the first write; under a dry run the same
+    verdicts are reported and nothing is written
 
 
     :param payload_folder: folder holding ``CLAUDE.md`` and one marketplace
@@ -75,7 +82,7 @@ def place_vs_code_payload(payload_folder, claude_folder):
         "pass: marketplace {} lists {} plugin(s)".format(name, len(plugins))
     )
     settings_path = claude / "settings.json"
-    settings = _read_settings(settings_path)
+    settings_text, has_bom = _read_settings(settings_path)
     logger.debug(
         "pass: settings.json {}".format(
             "readable" if settings_path.exists() else "absent, starts empty"
@@ -92,7 +99,17 @@ def place_vs_code_payload(payload_folder, claude_folder):
     logger.enter("swap marketplace folder " + market)
     _place_marketplace(payload / market, claude / market)
     logger.enter("merge settings.json")
-    _merge_settings(settings_path, settings, name, plugins, claude / market)
+    try:
+        _merge_settings(
+            settings_path, settings_text, has_bom, name, plugins,
+            claude / market,
+        )
+    except SystemExit:
+        logger.critical(
+            "settings.json not updated: CLAUDE.md and {} are placed, "
+            "a rerun is safe".format(market)
+        )
+        raise
 
     return claude / market / _MARKETPLACE_JSON
 
@@ -103,11 +120,34 @@ def _fail(message):
     raise SystemExit(1)
 
 
+def _load_text(text, path):
+    try:
+        return json.loads(text)
+    except ValueError as err:
+        _fail("{} is not valid JSON: {}".format(path, err))
+
+
 def _load_json(path):
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8-sig")
     except (OSError, ValueError) as err:
         _fail("{} is not valid JSON: {}".format(path, err))
+    return _load_text(text, path)
+
+
+def _long(path):
+    """
+    :return: ``path`` as an extended-length path on Windows, so a deep
+            tree passes MAX_PATH; unchanged elsewhere
+    """
+    if os.name != "nt":
+        return path
+    full = os.path.abspath(path)
+    if full.startswith("\\\\?\\"):
+        return full
+    if full.startswith("\\\\"):
+        return "\\\\?\\UNC\\" + full[2:]
+    return "\\\\?\\" + full
 
 
 def _read_manifest(path, market):
@@ -129,14 +169,27 @@ def _read_manifest(path, market):
 
 
 def _read_settings(path):
+    """
+    :return: the file's text, BOM stripped, blank when absent, and whether
+            it had a BOM; fails on invalid JSON or a key of the wrong type
+    :rtype: tuple[str, bool]
+    """
     if not path.exists():
-        return {}
-    settings = _load_json(path)
+        return "", False
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except (OSError, ValueError) as err:
+        _fail("{} is not valid JSON: {}".format(path, err))
+    has_bom = text.startswith(_BOM)
+    text = text[len(_BOM):] if has_bom else text
+    if not text.strip():
+        return "", has_bom
+    settings = _load_text(text, path)
     if not isinstance(settings, dict) or not all(
         isinstance(settings.get(key, {}), dict) for key in _SETTINGS_KEYS
     ):
         _fail("settings.json has a key of the wrong type")
-    return settings
+    return text, has_bom
 
 
 def _replace_via_temp(path, data):
@@ -245,27 +298,27 @@ def _swap_in(src, dest):
     comes back and the temp folder goes; every step is logged, and skipped
     under a dry run
     """
-    token = uuid.uuid4().hex[:8]
-    tmp = dest.with_name("{}.new-{}".format(dest.name, token))
-    old = dest.with_name("{}.old-{}".format(dest.name, token))
+    token = uuid.uuid4().hex[:6]
+    tmp = dest.with_name("{}.n-{}".format(dest.name, token))
+    old = dest.with_name("{}.o-{}".format(dest.name, token))
     had_old = dest.exists()
     try:
         with track(logger).create_tmp(tmp):
             if not is_dry_run():
-                shutil.copytree(src, tmp)
+                shutil.copytree(_long(src), _long(tmp))
         if had_old:
             with track(logger).mv_file(dest, old) as aside:
                 aside.level = logging.DEBUG
                 if not is_dry_run():
-                    os.replace(dest, old)
+                    os.replace(_long(dest), _long(old))
         try:
             with track(logger).mv_file(tmp, dest) as placed:
                 placed.level = logging.DEBUG
                 if not is_dry_run():
-                    os.replace(tmp, dest)
+                    os.replace(_long(tmp), _long(dest))
         except OSError:
             if had_old and not is_dry_run() and old.exists():
-                os.replace(old, dest)
+                os.replace(_long(old), _long(dest))
                 logger.caution(
                     "restore old marketplace folder: {} -> {}".format(
                         old, dest
@@ -275,51 +328,62 @@ def _swap_in(src, dest):
             raise
     except OSError as err:
         if not is_dry_run():
-            shutil.rmtree(tmp, ignore_errors=True)
-        _fail("could not replace marketplace folder: {}".format(err))
+            shutil.rmtree(_long(tmp), ignore_errors=True)
+        _fail(
+            "could not replace marketplace folder, is a file in it open "
+            "in another program? {}".format(err)
+        )
     if had_old:
         with track(logger).del_dir(old) as dropped:
             dropped.level = logging.DEBUG
             if not is_dry_run():
-                shutil.rmtree(old, ignore_errors=True)
+                try:
+                    shutil.rmtree(_long(old))
+                except OSError as err:
+                    # a handle held elsewhere: the swap stands, step 4 runs
+                    logger.warning(
+                        "could not delete {}, remove it later: {}".format(
+                            old, err
+                        )
+                    )
 
 
-def _merge_settings(path, settings, name, plugins, market_folder):
-    entry = {
-        "source": {
-            "source": "directory",
-            "path": str(market_folder.resolve()),
-        }
-    }
-    added = []
-    known = settings.setdefault("extraKnownMarketplaces", {})
-    if name not in known:
-        known[name] = entry
-        added.append("marketplace " + name)
-    elif known[name] != entry:
+def _merge_settings(path, text, has_bom, name, plugins, market_folder):
+    folder = str(market_folder.resolve())
+    result = merge_settings_text(text, name, plugins, folder)
+    if result.kept:
         logger.warning(
             "settings.json: kept existing marketplace {}".format(name)
         )
-    else:
+    elif not any(item.startswith("marketplace") for item in result.added):
         logger.skip("keep marketplace {}: already registered".format(name))
+    for key in result.present:
+        logger.skip("keep {}: already {}".format(
+            key, _load_text(result.text, path)[PLUGINS_KEY][key]
+        ))
 
-    enabled = settings.setdefault("enabledPlugins", {})
-    for plugin in plugins:
-        key = "{}@{}".format(plugin, name)
-        if key not in enabled:  # an existing key stays, a False included
-            enabled[key] = True
-            added.append(key)
-        else:
-            logger.skip("keep {}: already {}".format(key, enabled[key]))
-
-    if not added:
+    if not result.added:
         logger.skip("unchanged " + str(path))
         return
 
-    for item in added:
+    _verify_merge(result.text, path, name, plugins, folder)
+    for item in result.added:
         logger.info("add {} to settings.json".format(item), badges=NEW_BADGE)
-    data = (json.dumps(settings, indent=2, ensure_ascii=False) + "\n").encode(
-        "utf-8"
-    )
+    data = ((_BOM if has_bom else "") + result.text).encode("utf-8")
     with track(logger).save_config(path):
         _replace_via_temp(path, data)
+
+
+def _verify_merge(text, path, name, plugins, folder):
+    """
+    fail, writing nothing, when the edited text no longer parses or lacks
+    what the merge promised
+    """
+    settings = _load_text(text, path)
+    markets = settings.get(MARKETS_KEY, {})
+    enabled = settings.get(PLUGINS_KEY, {})
+    source = markets.get(name, {}).get("source", {})
+    if (
+        source.get("source") == "directory" and source.get("path") != folder
+    ) or not all("{}@{}".format(p, name) in enabled for p in plugins):
+        _fail("{} merge produced a wrong result, nothing written".format(path))

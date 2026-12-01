@@ -391,6 +391,8 @@ into `~/.claude/` by one algorithm, specified in [Installer
 Algorithm](docs/installer-algorithm-doc.md#claude-vs-code-plugin):
 `generate_vs_code_payload` (stage 1, `vs_code/payload.py`) knows nothing of
 `~/.claude`; `place_vs_code_payload` (stage 2, `place.py`) places it.
+`settings.json` is edited as text (`settings_text.py`), never re-serialized;
+`install.sh` embeds that module verbatim, the PowerShell script ports it.
 `export_vs_code_extension` renders stage 1 into a temp folder, always live
 (`live_run`), so a dry run reports stage 2's true verdict and writes nothing
 under `CLAUDE_FOLDER`.

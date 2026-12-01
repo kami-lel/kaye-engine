@@ -22,8 +22,10 @@ plugins show installed and enabled.
 | `install.sh` (Linux installer; bash and `python3`) | `$HOME/.claude` | `payload/` extracted to a temp folder |
 
 `install.sh` stops first, with a plain message, when `python3` is absent.
-Settings JSON is compared parsed, never as bytes: key order is kept, but
-indentation and escaping may differ (PowerShell serializes its own way).
+`settings.json` is edited as text, never re-serialized: every byte outside
+the inserted or replaced span stays, so installed results are compared as
+bytes. The edit rules, and the golden vectors every implementer must pass,
+are in [Settings Merge](#settings-merge).
 
 ### Pseudo Code
 
@@ -52,7 +54,10 @@ def place(P, C):
     PLUGINS = [p["name"] for p in manifest["plugins"]]  # every plugin
     if not PLUGINS or not all(isinstance(n, str) for n in PLUGINS):
         raise SystemExit("marketplace lists no plugin, or one has no name")
-    settings = load_json(C / "settings.json") if exists else {}
+    text = read_text(C / "settings.json") if exists else ""
+    # read_text: UTF-8, a leading BOM stripped, newlines untouched
+    settings = parse_json(text) if text.strip() else {}
+    # parse_json raises SystemExit("... is not valid JSON") on bad JSON
     if not is_dict(settings) or not all(
         is_dict(settings.get(k, {}))
         for k in ("extraKnownMarketplaces", "enabledPlugins")
@@ -79,34 +84,30 @@ def place(P, C):
     if (C / M).exists() and same_tree(C / M, P / M):
         print(f"{M}/: unchanged")
     else:
-        tmp = C / f"{M}.new-{RANDOM}"  # sibling temp name
-        copy_tree(P / M, tmp)
+        tmp = C / f"{M}.n-{RANDOM6}"  # short sibling temp names keep
+        old = C / f"{M}.o-{RANDOM6}"  # the path under Windows MAX_PATH
+        copy_tree(P / M, tmp)  # Windows: extended-length \\?\ paths
         try:
-            swap_in(tmp, C / M)  # old folder renamed aside, deleted after
+            swap_in(tmp, C / M, old)  # old folder renamed aside
         except OSError:
             restore_old(C / M)  # old folder renamed back, temp removed
-            raise SystemExit("could not replace marketplace folder")
+            raise SystemExit("could not replace marketplace folder, is "
+                             "a file in it open in another program?")
+        try:
+            delete_tree(old)
+        except OSError:
+            # a handle held by VS Code or a scanner: never fatal, step 4
+            # must still run; the leftover is named so it can be removed
+            print(f"warning: could not delete {old.name}, remove it later")
         print(f"{M}/: replaced")
 
-    # 4 settings.json: add missing keys only, never change an existing one
-    entry = {"source": {"source": "directory",
-                        "path": str((C / M).resolve())}}
-    added = []
-    ekm = settings.setdefault("extraKnownMarketplaces", {})
-    if NAME not in ekm:
-        ekm[NAME] = entry
-        added.append(f"marketplace {NAME}")
-    elif ekm[NAME] != entry:
-        print(f"settings.json: kept existing marketplace {NAME}")
-    ep = settings.setdefault("enabledPlugins", {})
-    for plugin in PLUGINS:
-        key = f"{plugin}@{NAME}"
-        if key not in ep:  # an existing key stays, an explicit False too
-            ep[key] = True
-            added.append(key)
+    # 4 settings.json: text edit, see Settings Merge
+    path = str((C / M).resolve())
+    new_text, added = merge_settings_text(text, NAME, PLUGINS, path)
     if added:
-        replace_via_temp(C / "settings.json", dump_json(settings))
-        # UTF-8, no BOM, indent=2, trailing newline, key order kept
+        parse_json(new_text)  # an edit that no longer parses aborts here
+        replace_via_temp(C / "settings.json", encode(new_text, bom))
+        # UTF-8, the file's own BOM state and newline style
         print("settings.json: added " + ", ".join(added))
     else:
         print("settings.json: unchanged")
@@ -115,10 +116,40 @@ def place(P, C):
     print("restart VS Code")
 ```
 
+### Settings Merge
+
+`merge_settings_text(text, NAME, PLUGINS, path)` returns the edited text and
+what it added. It parses once, to validate (the 2 keys, when present, are
+objects), then a scanner walks the original text, skipping strings and
+nesting, to locate member and value spans; it never decodes and re-encodes
+the file. Edits apply one at a time, in this order:
+
+| situation | edit |
+|---|---|
+| no file, or only whitespace | start from `{}` plus a newline |
+| `extraKnownMarketplaces` or `enabledPlugins` absent | insert `"key": {}` as the root's last member |
+| `NAME` not in `extraKnownMarketplaces` | insert the entry as its last member |
+| `NAME` there, `source.source` is `directory`, `source.path` differs | replace that one string literal |
+| `NAME` there, any other shape | keep it, warn |
+| `PLUGIN@NAME` not in `enabledPlugins` | insert `"PLUGIN@NAME": true` as its last member; an existing key, `false` included, stays |
+
+Inserting after a last member copies the whitespace run before that
+member's key, so indent and line breaks match; a first member goes on its
+own line, one unit in from the parent (the unit is the indent of the root's
+first member, else 2 spaces). A file with no newline gets compact members
+(`"k": v`, nested `{"k": v, ...}`, no line breaks). New newlines follow the
+file (`\r\n` if it has any, else `\n`); a BOM is kept if present, never
+added. The golden vectors are `tests/cli/settings-merge-vectors.json`.
+
+Step 4 is the last of 3 writes and not atomic with the first 2: when it
+fails, the message says the prompt and marketplace are placed and that a
+rerun is safe.
+
 ### Idempotence and Differences
 
 A second run over the same payload reports `unchanged` throughout, writes
-nothing, and makes no `.bak`. A changed `CLAUDE.md` makes a new `.bak`
+nothing, and makes no `.bak`. A `.o-*` folder left by a locked delete
+stays where it is; nothing reads it. A changed `CLAUDE.md` makes a new `.bak`
 each run. The engine alone honors `--dry-run` (steps 2 to 4 report their
 verdict, write nothing) and takes `CLAUDE_FOLDER`.
 
