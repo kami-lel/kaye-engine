@@ -190,6 +190,30 @@ BUILTIN_AFFORDANCES = {
             "Claude:show-widget": "render inline SVG or HTML",
         },
     ),
+    "chart-display": (
+        "show chart",
+        {
+            "Claude:chart-display": "show inline chart",
+        },
+    ),
+    "quiz-display": (
+        "show quiz",
+        {
+            "Claude:quiz-display": "show interactive quiz",
+        },
+    ),
+    "translation-display": (
+        "show translation card",
+        {
+            "Claude:translation-display": "show translated text card",
+        },
+    ),
+    "sports-data-fetch": (
+        "fetch sports data",
+        {
+            "Claude:fetch-sports-data": "look up scores, standings",
+        },
+    ),
     "artifact": (
         "publish shareable web page",
         {
@@ -418,7 +442,6 @@ BUILTIN_AFFORDANCES = {
         "use chat app utilities",
         {
             "Claude:claude_ai~": "time, location, image search, research",
-            "Claude:widgets~": "sports data, quiz, translation, chart",
         },
     ),
     "browser-vault": (
