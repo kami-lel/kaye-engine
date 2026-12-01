@@ -5,7 +5,8 @@ test: the Linux installer and ``place_vs_code_payload`` place identical
 results from one payload -- ``CLAUDE.md``, the marketplace tree, and the
 parsed ``settings.json`` -- fresh, over an existing install, and over
 existing settings keys; the two routes are specified once in
-``docs/installer-algorithm-doc.md``
+``docs/installer-algorithm-doc.md``; every golden settings vector gives the
+same settings bytes on both routes
 """
 
 import json
@@ -22,6 +23,13 @@ from kaye_engine.cli.github_release import installer_stage
 from kaye_engine.cli.github_release.installer_linux import build_linux_installer
 
 from tests.cli.github_release_installer_windows_test import fake_payload
+from tests.cli.settings_vectors_helper import (
+    CASE_IDS,
+    CASES,
+    expected_bytes,
+    input_bytes,
+    vector_payload,
+)
 
 pytestmark = pytest.mark.skipif(
     not (shutil.which("bash") and shutil.which("python3")),
@@ -135,3 +143,40 @@ class TestParity:
 
         assert _tree(installer) == _tree(engine)
         assert "mk/stale.txt" not in _tree(engine)
+
+
+class TestSettingsBytesParity:
+
+    @pytest.mark.parametrize("case", CASES, ids=CASE_IDS)
+    def test_vector_bytes_equal_on_both_routes(_, case, tmp_path, monkeypatch):
+        monkeypatch.setattr(
+            installer_stage, "generate_vs_code_payload", vector_payload
+        )
+        payload = tmp_path / "payload"
+        payload.mkdir()
+        vector_payload(payload)
+        run_file = tmp_path / "inst.run"
+        build_linux_installer(run_file)
+        homes = (tmp_path / "home-installer", tmp_path / "home-engine")
+        raw = input_bytes(case)
+        for home in homes:
+            (home / ".claude").mkdir(parents=True)
+            if raw is not None:
+                market = (home / ".claude" / "mk").resolve()
+                (home / ".claude" / "settings.json").write_bytes(
+                    raw.replace(b"@PATH@", str(market).encode("utf-8"))
+                )
+
+        subprocess.run(
+            ["bash", str(run_file)],
+            env=dict(os.environ, HOME=str(homes[0])),
+            capture_output=True,
+            check=True,
+        )
+        place_vs_code_payload(payload, homes[1] / ".claude")
+
+        for home in homes:
+            market = (home / ".claude" / "mk").resolve()
+            assert (home / ".claude" / "settings.json").read_bytes() == (
+                expected_bytes(case, market)
+            )
