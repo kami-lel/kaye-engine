@@ -324,7 +324,6 @@ class TestSessionAndSchedulingVariants:
             ("app-management", "Claude:ccd_view~"),
             ("app-management", "Claude:ccd_window~"),
             ("chat-utility", "Claude:claude_ai~"),
-            ("chat-utility", "Claude:widgets~"),
         ],
     )
     def test_variant_registered_under_affordance(_, affordance, variant):
@@ -359,6 +358,13 @@ class TestNewWidgetVariants:
     def test_variant_in_claude_profile_not_in_vsc(_, variant):
         assert variant in CLAUDE_PROFILE.variants
         assert variant not in VSC_PROFILE.variants
+
+
+class TestRemovedWidgetBundle:
+
+    def test_widgets_bundle_unregistered(_):
+        assert "Claude:widgets~" not in variant_registry
+        assert "Claude:widgets~" not in AFFORDANCE_GROUPS["chat-utility"]
 
 
 class TestHermesVariants:
