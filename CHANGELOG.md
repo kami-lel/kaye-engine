@@ -27,11 +27,15 @@ manually add chat & coder, instead by data structure
 
 ### Added
 
+- 4 widget affordances with `Claude:` variants: `chart-display`, `quiz-display`, `translation-display`, `sports-data-fetch`
+
 ### Changed
 
 ### Deprecated
 
 ### Removed
+
+- `Claude:widgets~` bundle under `chat-utility`, replaced by the 4 own variants
 
 ### Fixed
 
