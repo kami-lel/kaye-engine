@@ -332,6 +332,35 @@ class TestSessionAndSchedulingVariants:
         assert variant_registry[variant].affordance_name == affordance
 
 
+class TestNewWidgetVariants:
+
+    @pytest.mark.parametrize(
+        "affordance, variant",
+        [
+            ("chart-display", "Claude:chart-display"),
+            ("quiz-display", "Claude:quiz-display"),
+            ("translation-display", "Claude:translation-display"),
+            ("sports-data-fetch", "Claude:fetch-sports-data"),
+        ],
+    )
+    def test_variant_registered_under_affordance(_, affordance, variant):
+        assert variant in AFFORDANCE_GROUPS[affordance]
+        assert variant_registry[variant].affordance_name == affordance
+
+    @pytest.mark.parametrize(
+        "variant",
+        [
+            "Claude:chart-display",
+            "Claude:quiz-display",
+            "Claude:translation-display",
+            "Claude:fetch-sports-data",
+        ],
+    )
+    def test_variant_in_claude_profile_not_in_vsc(_, variant):
+        assert variant in CLAUDE_PROFILE.variants
+        assert variant not in VSC_PROFILE.variants
+
+
 class TestHermesVariants:
 
     def test_47_hermes_variants_each_with_own_affordance(_):
@@ -375,8 +404,8 @@ class TestHermesVariants:
 class TestBuiltinRemarks:
 
     def test_counts(_):
-        assert len(BUILTIN_AFFORDANCES) == 59
-        assert sum(len(v) for _, v in BUILTIN_AFFORDANCES.values()) == 136
+        assert len(BUILTIN_AFFORDANCES) == 63
+        assert sum(len(v) for _, v in BUILTIN_AFFORDANCES.values()) == 139
 
     def test_affordance_groups_derived_from_data(_):
         assert AFFORDANCE_GROUPS == {
