@@ -56,7 +56,7 @@ def export_vs_code_extension(claude_folder, *, render_profile=None):
         with tmp_roots(tmp):
             marketplace_path = place_vs_code_payload(tmp, claude_folder)
 
-    # hack hack disabled permission override, reverted to system default
+    # Hack disabled permission override, reverted to system default
     # logger.debug("update settings for git command permissions")
     # settings_path = update_settings_json(claude_folder)
     # logger.succ(

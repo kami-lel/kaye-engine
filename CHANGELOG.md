@@ -3,6 +3,8 @@
 [^format]
 
 <!--
+Bug vsc plugin installing logic is wrong
+
 todo organize exportable registry,
 such that not all calling export all exportable
 
