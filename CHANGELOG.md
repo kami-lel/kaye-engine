@@ -37,9 +37,19 @@ manually add chat & coder, instead by data structure
 
 ### Security
 
-[unreleased]: https://github.com/kami-lel/kaye-engine/compare/v13.0.3...dev
 
-## [13.0.3] - 2026-12-01
+
+
+
+
+
+
+
+
+
+
+
+## 2026-12-01: Patch Release [13.0.3]
 
 ### Added
 
@@ -64,9 +74,19 @@ manually add chat & coder, instead by data structure
 - a `directory` marketplace entry with a stale `source.path` is updated; any other entry is kept
 - deep marketplace trees install past Windows `MAX_PATH`; temp folders renamed `.n-` and `.o-`
 
-[13.0.3]: https://github.com/kami-lel/kaye-engine/compare/v13.0.2...v13.0.3
 
-## [13.0.2] - 2026-11-23
+
+
+
+
+
+
+
+
+
+
+
+## 2026-11-23: Patch Release [13.0.2]
 
 ### Changed
 
@@ -76,9 +96,19 @@ manually add chat & coder, instead by data structure
 > [!WARNING]
 > Breaking: content keyed on `{[Claude]}` or `{[ClaudeVSC]}`, & `conditional_sidecars` naming `[Claude]`, no longer render; rename to `[for Claude]` / `[for Claude VSC]` before upgrading
 
-[13.0.2]: https://github.com/kami-lel/kaye-engine/compare/v13.0.1...v13.0.2
 
-## [13.0.1] - 2026-11-21
+
+
+
+
+
+
+
+
+
+
+
+## 2026-11-21: Patch Release [13.0.1]
 
 ### Added
 
@@ -94,9 +124,19 @@ manually add chat & coder, instead by data structure
 > [!WARNING]
 > Breaking: `claude plugin` loses its `CONSUMER` positional, use `--consumer`; `-z` zip names change & need repo name, repo version & default consumer set, else exit 1; `get_plugin_zip_file_name` gone, `export_plugin_as_zip` needs `zip_stem`; update scripts before upgrading
 
-[13.0.1]: https://github.com/kami-lel/kaye-engine/compare/v13.0.0...v13.0.1
 
-## [13.0.0] - 2026-11-18
+
+
+
+
+
+
+
+
+
+
+
+## 2026-11-18: Major Release [13.0.0]
 
 ### Added
 
@@ -124,9 +164,19 @@ manually add chat & coder, instead by data structure
 - `-n/--dry-run` now stamps the `dry` badge on `codex plugin`, `codex marketplace`, `codex skills` & `build-github-marketplace`
 - `register_md_file_dynamic_substitution` reads UTF-8, not the platform encoding; invalid UTF-8 logs a critical line & exits 1, no traceback
 
-[13.0.0]: https://github.com/kami-lel/kaye-engine/compare/v12.0.0...v13.0.0
 
-## [12.0.0] - 2026-11-15
+
+
+
+
+
+
+
+
+
+
+
+## 2026-11-15: Major Release [12.0.0]
 
 ### Added
 
@@ -160,7 +210,6 @@ manually add chat & coder, instead by data structure
 > [!WARNING]
 > `claude vs-code-extension` backs up differing `CLAUDE.md` to `CLAUDE.md.YYYYMMDDHHMMSS.bak` before replacing it & edits `settings.json` on every run (missing keys only; invalid JSON aborts, nothing written)
 
-[12.0.0]: https://github.com/kami-lel/kaye-engine/compare/v11.1.0...v12.0.0
 
 
 
@@ -173,8 +222,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [11.1.0] - 2026-11-13
+## 2026-11-13: Minor Release [11.1.0]
 
 ### Added
 
@@ -218,7 +266,6 @@ manually add chat & coder, instead by data structure
 - `docs/consumer-doc.md` examples corrected
 - `build-github-release` logs the real zip name, `NAME-claude-VERSION.zip`
 
-[11.1.0]: https://github.com/kami-lel/kaye-engine/compare/v11.0.1...v11.1.0
 
 
 
@@ -231,9 +278,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-
-## [11.0.1] - 2026-11-07
+## 2026-11-07: Patch Release [11.0.1]
 
 ### Changed
 
@@ -247,7 +292,6 @@ manually add chat & coder, instead by data structure
 
 - `-v`, `-q`, `-V`, `-Q` now apply to every engine logger, not only the running command's own
 
-[11.0.1]: https://github.com/kami-lel/kaye-engine/compare/v11.0.0...v11.0.1
 
 
 
@@ -260,8 +304,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [11.0.0] - 2026-11-06
+## 2026-11-06: Major Release [11.0.0]
 
 ### Added
 
@@ -302,7 +345,6 @@ manually add chat & coder, instead by data structure
 - `hermes` fills every named profile with the same skills as the default one
 - `SKILL.md` and Continue rule write lines respect `-v`/`-q`
 
-[11.0.0]: https://github.com/kami-lel/kaye-engine/compare/v10.0.0...v11.0.0
 
 
 
@@ -315,8 +357,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [10.0.0] - 2026-10-19
+## 2026-10-19: Major Release [10.0.0]
 
 ### Added
 
@@ -354,7 +395,6 @@ manually add chat & coder, instead by data structure
 - `claude plugin` and the other `claude` exports exit 1 w/ clear message when no consumer is registered
 - abbr groups no longer registered while the loaded abbr data is still empty
 
-[10.0.0]: https://github.com/kami-lel/kaye-engine/compare/v9.1.0-beta...v10.0.0
 
 
 
@@ -367,8 +407,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [9.1.0-beta] - 2026-10-06
+## 2026-10-06: Minor Beta Release [9.1.0-beta]
 
 ### Added
 
@@ -454,7 +493,6 @@ manually add chat & coder, instead by data structure
 - `(dry run)` suffix on `sync-open-webui-skills` lines, replaced by the `dry` badge
 - `docs/cli/` guides, folded into the main docs
 
-[9.1.0-beta]: https://github.com/kami-lel/kaye-engine/compare/v9.0.0...v9.1.0-beta
 
 
 
@@ -467,8 +505,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [9.0.0] - 2026-09-27
+## 2026-09-27: Major Release [9.0.0]
 
 ### Added
 
@@ -529,7 +566,6 @@ manually add chat & coder, instead by data structure
 - negative-prompt image rendering no longer prints stray title lines,
   only `{avoid}` content
 
-[9.0.0]: https://github.com/kami-lel/kaye-engine/compare/v8.1.0...v9.0.0
 
 
 
@@ -542,8 +578,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [8.1.0] - 2026-09-17
+## 2026-09-17: Minor Release [8.1.0]
 
 ### Added
 
@@ -591,7 +626,6 @@ manually add chat & coder, instead by data structure
 - `exportable-as-json`/`comfy-ui-export` now emit progress logging at
   `-vvvv`, matching every other CLI subcommand
 
-[8.1.0]: https://github.com/kami-lel/kaye-engine/compare/v8.0.0...v8.1.0
 
 
 
@@ -604,8 +638,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [8.0.0] - 2026-09-02
+## 2026-09-02: Major Release [8.0.0]
 
 ### Added
 
@@ -630,7 +663,6 @@ manually add chat & coder, instead by data structure
 > [!WARNING]
 > `load_corpus_tree()` no longer accepts a single `file_path`; pass a `sources` list instead, e.g. `[Path("path/to/corpus.md")]`.
 
-[8.0.0]: https://github.com/kami-lel/kaye-engine/compare/v7.5.0...v8.0.0
 
 
 
@@ -643,8 +675,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [7.5.0] - 2026-08-29
+## 2026-08-29: Minor Release [7.5.0]
 
 ### Added
 
@@ -663,9 +694,19 @@ manually add chat & coder, instead by data structure
   so blank lines inside a fence survive verbatim instead of being
   compressed regardless of render-time `sparseness`
 
-[7.5.0]: https://github.com/kami-lel/kaye-engine/compare/v7.4.0...v7.5.0
 
-## [7.4.0] - 2026-08-24
+
+
+
+
+
+
+
+
+
+
+
+## 2026-08-24: Minor Release [7.4.0]
 
 ### Added
 
@@ -712,7 +753,6 @@ manually add chat & coder, instead by data structure
   heading-shaped or blank lines fenced in a code sample no longer get
   misparsed or stripped
 
-[7.4.0]: https://github.com/kami-lel/kaye-engine/compare/v7.3.0...v7.4.0
 
 
 
@@ -725,8 +765,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [7.3.0] - 2026-08-21
+## 2026-08-21: Minor Release [7.3.0]
 
 ### Added
 
@@ -768,7 +807,6 @@ manually add chat & coder, instead by data structure
   missing `term_definition`; the README was missing a link to the
   exportable-registry docs
 
-[7.3.0]: https://github.com/kami-lel/kaye-engine/compare/v7.2.0...v7.3.0
 
 
 
@@ -781,9 +819,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-
-## [7.2.0] - 2026-08-10
+## 2026-08-10: Minor Release [7.2.0]
 
 ### Added
 
@@ -848,9 +884,19 @@ manually add chat & coder, instead by data structure
   inaccurate description of `description_and_when_to_use`'s override
   behavior
 
-[7.2.0]: https://github.com/kami-lel/kaye-engine/compare/v7.1.0...v7.2.0
 
-## [7.1.0] - 2026-08-05
+
+
+
+
+
+
+
+
+
+
+
+## 2026-08-05: Minor Release [7.1.0]
 
 ### Added
 
@@ -885,7 +931,6 @@ manually add chat & coder, instead by data structure
 - a single-character abbreviation could wrongly match inside a longer
   word (e.g. `a` inside "and")
 
-[7.1.0]: https://github.com/kami-lel/kaye-engine/compare/v7.0.0...v7.1.0
 
 
 
@@ -898,8 +943,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [7.0.0] - 2026-08-02
+## 2026-08-02: Major Release [7.0.0]
 
 > [!WARNING]
 > Drops the bundled `prompt_corpus.md` and `abbrs.json` entirely, along with the whole Flask HTTP API. A host package must now supply corpus and abbreviation content through the loader APIs, and any HTTP-API integration must migrate off this project.
@@ -944,7 +988,6 @@ manually add chat & coder, instead by data structure
 - circular import ordering
 - a merge-operator documentation error
 
-[7.0.0]: https://github.com/kami-lel/kaye-engine/compare/v6.11.0...v7.0.0
 
 
 
@@ -957,8 +1000,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [6.11.0] - 2026-07-25
+## 2026-07-25: Minor Release [6.11.0]
 
 ### Added
 
@@ -982,7 +1024,6 @@ manually add chat & coder, instead by data structure
 - The AGENTS and CONTEXT skills no longer point at two writer rules that exist nowhere in the corpus
 - Commit Sense emits clean sigils and honors its 72-character message limit
 
-[6.11.0]: https://github.com/kami-lel/kaye-engine/compare/v6.10.2...v6.11.0
 
 
 
@@ -995,8 +1036,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [6.10.2] - 2026-07-23
+## 2026-07-23: Patch Release [6.10.2]
 
 ### Changed
 
@@ -1007,7 +1047,6 @@ manually add chat & coder, instead by data structure
 - `kaye claude vs-code-extension` — the command crashed on an installed package because `permission_cmds.jsonc` was never packaged; it now ships as package data
 - packaged wheel — no longer bundles a stale duplicate `build/` tree, so a distribution carries only the package and its declared data files
 
-[6.10.2]: https://github.com/kami-lel/kaye-engine/compare/v6.10.1...v6.10.2
 
 
 
@@ -1020,8 +1059,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [6.10.1] - 2026-07-23
+## 2026-07-23: Patch Release [6.10.1]
 
 ### Added
 
@@ -1041,12 +1079,19 @@ manually add chat & coder, instead by data structure
 - Kaye Commit Sense — primary-message output could span multiple
   lines; examples now enforce single-line output
 
-[6.10.1]: https://github.com/kami-lel/kaye-engine/compare/v6.10.0...v6.10.1
 
 
 
 
-## [6.10.0] - 2026-07-22
+
+
+
+
+
+
+
+
+## 2026-07-22: Minor Release [6.10.0]
 
 ### Added
 
@@ -1114,7 +1159,6 @@ manually add chat & coder, instead by data structure
 - unused prompt-line-generation wrapper
 - dead, unwired legacy CLI prompt module — superseded by `kaye/cli/prompt/`
 
-[6.10.0]: https://github.com/kami-lel/kaye-engine/compare/v6.9.0...v6.10.0
 
 
 
@@ -1127,8 +1171,7 @@ manually add chat & coder, instead by data structure
 
 
 
-
-## [6.9.0] - 2026-07-08
+## 2026-07-08: Minor Release [6.9.0]
 
 ### Added
 
@@ -1196,8 +1239,6 @@ manually add chat & coder, instead by data structure
 - **Comment Banner example** — `helpers` heading renamed to `auxiliary`,
   matching the new `aux` abbreviation
 
-### Deprecated
-
 ### Removed
 
 - **`setup.py`, `setup.cfg`, `requirements.txt`** — superseded by
@@ -1211,11 +1252,19 @@ manually add chat & coder, instead by data structure
 - **`TodayNode` date line label** — rendered `"Today: <date>"`, mismatching
   its own `(Today)` heading; now renders `"Date: <date>"`
 
-[6.9.0]: https://github.com/kami-lel/kaye-engine/compare/v6.8.3...v6.9.0
 
 
 
-## [6.8.3] - 2026-06-28
+
+
+
+
+
+
+
+
+
+## 2026-06-28: Patch Release [6.8.3]
 
 ### Added
 
@@ -1246,7 +1295,6 @@ VS Code `PreCompact` hook:
 - `compact_with_maintenance_blueprint` — replaced by `PreCompact` hook
 - stale kamilog version todo from `kaye/prompt_corpus_note`
 
-[6.8.3]: https://github.com/kami-lel/kaye-engine/compare/v6.8.2...v6.8.3
 
 
 
@@ -1259,8 +1307,7 @@ VS Code `PreCompact` hook:
 
 
 
-
-## [6.8.2] - 2026-06-27
+## 2026-06-27: Patch Release [6.8.2]
 
 ### Changed
 
@@ -1274,7 +1321,6 @@ VS Code `PreCompact` hook:
 - **`kaye claude marketplace`** command default folder now `~/.claude/kaye_marketplace`
   instead of current directory, aligning with the VS Code Extension export location
 
-[6.8.2]: https://github.com/kami-lel/kaye-engine/compare/v6.8.1...v6.8.2
 
 
 
@@ -1287,8 +1333,7 @@ VS Code `PreCompact` hook:
 
 
 
-
-## [6.8.1] - 2026-06-26
+## 2026-06-26: Patch Release [6.8.1]
 
 ### Added
 
@@ -1304,7 +1349,6 @@ VS Code `PreCompact` hook:
   `sudo`-prefixed commands
 - simplified the commit-sense API test suite
 
-[6.8.1]: https://github.com/kami-lel/kaye-engine/compare/v6.8.0...v6.8.1
 
 
 
@@ -1317,8 +1361,7 @@ VS Code `PreCompact` hook:
 
 
 
-
-## [6.8.0] - 2026-06-26
+## 2026-06-26: Minor Release [6.8.0]
 
 ### Added
 
@@ -1368,11 +1411,19 @@ VS Code `PreCompact` hook:
   `cli-a-s-*` to `cli-a-sz-*` to match the zip-export naming convention
 - typo in `kaye/prompt_corpus.md` — `Todo` → `TODO` in comment
 
-[6.8.0]: https://github.com/kami-lel/kaye-engine/compare/v6.7.0...v6.8.0
 
 
 
-## [6.7.0] - 2026-06-25
+
+
+
+
+
+
+
+
+
+## 2026-06-25: Minor Release [6.7.0]
 
 ### Added
 
@@ -1437,7 +1488,6 @@ VS Code `PreCompact` hook:
   `__hash__` now cache results; reduces redundant calls from 33M to O(1) per
   node; single export ~10s → ~4.3s; full test suite ~109s → ~49s (2.2×)
 
-[6.7.0]: https://github.com/kami-lel/kaye-engine/compare/v6.6.0...v6.7.0
 
 
 
@@ -1450,7 +1500,7 @@ VS Code `PreCompact` hook:
 
 
 
-## [6.6.0] - 2026-06-18
+## 2026-06-18: Minor Release [6.6.0]
 
 ### Added
 
@@ -1522,7 +1572,6 @@ Exports:
   *Unreleased*
 - `continue` CLI — corrected verbosity init order
 
-[6.6.0]: https://github.com/kami-lel/kaye-engine/compare/v6.5.1...v6.6.0
 
 
 
@@ -1535,7 +1584,7 @@ Exports:
 
 
 
-## [6.5.1] - 2026-06-14
+## 2026-06-14: Patch Release [6.5.1]
 
 ### Changed
 
@@ -1578,9 +1627,6 @@ standardized description headers and expanded usage triggers
 - **`skill print`**: version is now printed correctly for skills that have no
   version field across all print modes
 
-### Security
-
-[6.5.1]: https://github.com/kami-lel/kaye-engine/compare/v6.5.0...v6.5.1
 
 
 
@@ -1593,7 +1639,7 @@ standardized description headers and expanded usage triggers
 
 
 
-## [6.5.0] - 2026-06-14
+## 2026-06-14: Minor Release [6.5.0]
 
 ### Added
 
@@ -1639,9 +1685,6 @@ standardized description headers and expanded usage triggers
   instead of `blueprint.meta.description_and_when_to_use` — ensures only the
   description is written to the frontmatter, not both description and when_to_use
 
-### Security
-
-[6.5.0]: https://github.com/kami-lel/kaye-engine/compare/v6.4.0...v6.5.0
 
 
 
@@ -1654,8 +1697,7 @@ standardized description headers and expanded usage triggers
 
 
 
-
-## [6.4.0] - 2026-06-10
+## 2026-06-10: Minor Release [6.4.0]
 
 ### Added
 
@@ -1690,7 +1732,6 @@ Continue Export:
   instead of 28 separate list iterations
 - standardize abbreviation rule file naming convention: `abbr-*.md` → `Abbr *.md` (filename matches rule name)
 
-[6.4.0]: https://github.com/kami-lel/kaye-engine/compare/v6.3.0...v6.4.0
 
 
 
@@ -1703,9 +1744,7 @@ Continue Export:
 
 
 
-
-
-## [6.3.0] - 2026-06-09
+## 2026-06-09: Minor Release [6.3.0]
 
 ### Added
 
@@ -1805,7 +1844,6 @@ Continue Export:
 - prompt_corpus.md: **Kaye Peer Coder**: comment section headings — corrected
   wrong example of top-level heading
 
-[6.3.0]: https://github.com/kami-lel/kaye-engine/compare/v6.2.1...v6.3.0
 
 
 
@@ -1817,13 +1855,13 @@ Continue Export:
 
 
 
-## [6.2.1] - 2026-06-06
+
+## 2026-06-06: Patch Release [6.2.1]
 
 ### Fixed
 
 - `prompt_corpus.md`: Continue Prompts: Maintain Docs: fix rule name
 
-[6.2.1]: https://github.com/kami-lel/kaye-engine/compare/v6.2.0...v6.2.1
 
 
 
@@ -1835,7 +1873,8 @@ Continue Export:
 
 
 
-## [6.2.0] - 2026-06-06
+
+## 2026-06-06: Minor Release [6.2.0]
 
 ### Added
 
@@ -1865,7 +1904,6 @@ Continue Export:
 - Coder: Project Structure: include `AGENTS.md`
 - rename section **Style Guide** (from Style)
 
-[6.2.0]: https://github.com/kami-lel/kaye-engine/compare/v6.1.0...v6.2.0
 
 
 
@@ -1878,8 +1916,7 @@ Continue Export:
 
 
 
-
-## [6.1.0] - 2026-06-18
+## 2026-06-18: Minor Release [6.1.0]
 
 ### Added
 
@@ -1910,7 +1947,6 @@ Programmatic API:
 - update instruction on *Continue Behavior*
 - more comprehensive instruction on Python *Docstring Style*
 
-[6.1.0]: https://github.com/kami-lel/kaye-engine/compare/v6.0.0...v6.1.0
 
 
 
@@ -1923,8 +1959,7 @@ Programmatic API:
 
 
 
-
-## [6.0.0] - 2026-06-05
+## 2026-06-05: Major Release [6.0.0]
 
 ### Added
 
@@ -1961,7 +1996,6 @@ Dify App *Kaye Chat*:
 - the `prompt` CLI subcommand (disabled, pending rework)
 - Kaye Chat's *shelver* role
 
-[6.0.0]: https://github.com/kami-lel/kaye-engine/compare/v5.5.0...v6.0.0
 
 
 
@@ -1974,14 +2008,12 @@ Dify App *Kaye Chat*:
 
 
 
-
-## [5.5.0] - 2026-05-04
+## 2026-05-04: Minor Release [5.5.0]
 
 ### Added
 
 - *Opus Tag Smith* Dify App
 
-[5.5.0]: https://github.com/kami-lel/kaye-engine/compare/v5.4.1...v5.5.50
 
 
 
@@ -1994,10 +2026,7 @@ Dify App *Kaye Chat*:
 
 
 
-
-
-
-## [5.4.1] - 2026-04-14
+## 2026-04-14: Patch Release [5.4.1]
 
 ### Changed
 
@@ -2008,7 +2037,6 @@ Kaye Chat *Dify App*:
 
 - update *meta content* format
 
-[5.4.1]: https://github.com/kami-lel/kaye-engine/compare/v5.4.0...v5.4.1
 
 
 
@@ -2021,10 +2049,7 @@ Kaye Chat *Dify App*:
 
 
 
-
-
-
-## [5.4.0] - 2026-04-10
+## 2026-04-10: Minor Release [5.4.0]
 
 ### Added
 
@@ -2046,7 +2071,6 @@ Kaye Chat *Dify App*:
 - connect *Fail Branch* of LLMs for **fail gracefully** design
 - pre-process user query for sense node (and sense node only) by truncating and keep constant amount of lines
 
-[5.4.0]: https://github.com/kami-lel/kaye-engine/compare/v5.3.0...v5.4.0
 
 
 
@@ -2059,8 +2083,7 @@ Kaye Chat *Dify App*:
 
 
 
-
-## [5.3.0] - 2026-04-08
+## 2026-04-08: Minor Release [5.3.0]
 
 ### Added
 
@@ -2108,7 +2131,6 @@ Kaye Chat *Dify App*:
 
 - *coder* role should never skip sense
 
-[5.3.0]: https://github.com/kami-lel/kaye-engine/compare/v5.2.2...v5.3.0
 
 
 
@@ -2121,9 +2143,7 @@ Kaye Chat *Dify App*:
 
 
 
-
-
-## [5.2.2] - 2026-04-06
+## 2026-04-06: Patch Release [5.2.2]
 
 ### Added
 
@@ -2147,7 +2167,6 @@ Kaye Commit Sense *Dify App*:
 - re-implement as a **Chatflow** such that it can utilize:
   *OpenAI Compatible Dify App* Plugin
 
-[5.2.2]: https://github.com/kami-lel/kaye-engine/compare/v5.2.1...v5.2.2
 
 
 
@@ -2160,14 +2179,12 @@ Kaye Commit Sense *Dify App*:
 
 
 
-
-## [5.2.1] - 2026-04-06
+## 2026-04-06: Patch Release [5.2.1]
 
 ### Fixed
 
 - handle case where unknown PLC is given
 
-[5.2.1]: https://github.com/kami-lel/kaye-engine/compare/v5.2.0...v5.2.2
 
 
 
@@ -2180,10 +2197,7 @@ Kaye Commit Sense *Dify App*:
 
 
 
-
-
-
-## [5.2.0] - 2026-04-06
+## 2026-04-06: Minor Release [5.2.0]
 
 ### Added
 
@@ -2213,7 +2227,6 @@ Kaye Chat *Dify App*:
     - rewrite CSH prompt to tighten usage
     - require filename as Level 0 CSH
 
-[5.2.0]: https://github.com/kami-lel/kaye-engine/compare/v5.1.0...v5.2.0
 
 
 
@@ -2226,12 +2239,7 @@ Kaye Chat *Dify App*:
 
 
 
-
-
-
-
-
-## [5.1.0] - 2026-03-25
+## 2026-03-25: Minor Release [5.1.0]
 
 ### Added
 
@@ -2282,7 +2290,6 @@ Kaye Chat *Dify App*:
 - include Annotation Markers for coder
 - Input Field `difficulty_override` defaults to `-1`
 
-[5.1.0]: https://github.com/kami-lel/kaye-engine/compare/v5.0.1...v5.1.0
 
 
 
@@ -2295,9 +2302,7 @@ Kaye Chat *Dify App*:
 
 
 
-
-
-## [5.0.1] - 2026-03-06
+## 2026-03-06: Patch Release [5.0.1]
 
 ### Changed
 
@@ -2311,7 +2316,6 @@ Kaye HTTP API: Kaye Cash Tracker:
 
 - fix bug in `fill_extract_prompt.py`
 
-[5.0.1]: https://github.com/kami-lel/kaye-engine/compare/v5.0.0...v5.0.1
 
 
 
@@ -2324,8 +2328,7 @@ Kaye HTTP API: Kaye Cash Tracker:
 
 
 
-
-## [5.0.0] - 2026-03-01
+## 2026-03-01: Major Release [5.0.0]
 
 ### Added
 
@@ -2362,7 +2365,6 @@ Kaye Cash Tracker:
 
 - re-implement app using new HTTP API
 
-[5.0.0]: https://github.com/kami-lel/kaye-engine/compare/v4.12.1...v5.0.0
 
 
 
@@ -2375,8 +2377,7 @@ Kaye Cash Tracker:
 
 
 
-
-## [4.12.1] - 2026-01-18
+## 2026-01-18: Patch Release [4.12.1]
 
 ### Changed
 
@@ -2397,7 +2398,6 @@ Kaye Peer Coder:
 - allows *prefix meta content*
 - utilize *memory* build-in, v.s.
 
-[4.12.1]: https://github.com/kami-lel/kaye-engine/compare/v4.12.0...v4.12.1
 
 
 
@@ -2410,9 +2410,7 @@ Kaye Peer Coder:
 
 
 
-
-
-## [4.12.0] - 2026-01-16
+## 2026-01-16: Minor Release [4.12.0]
 
 ### Added
 
@@ -2434,7 +2432,6 @@ Kaye Peer Coder:
 - complete HTTP API support for Dify App *Kaye Peer Coder*
 - complete `python_api_doc.md`
 
-[4.12.0]: https://github.com/kami-lel/kaye-engine/compare/v4.11.0...v4.12.0
 
 
 
@@ -2447,8 +2444,7 @@ Kaye Peer Coder:
 
 
 
-
-## [4.11.0] - 2026-01-09
+## 2026-01-09: Minor Release [4.11.0]
 
 ### Added
 
@@ -2476,7 +2472,6 @@ re `prompt_corpus.md`:
 - rm 2D data declaration for role *Kaye Peer Coder*
 - *Peer Coder* role (adapted into a dify App)
 
-[4.11.0]: https://github.com/kami-lel/kaye-engine/compare/v4.10.2...v4.11.0
 
 
 
@@ -2489,8 +2484,7 @@ re `prompt_corpus.md`:
 
 
 
-
-## [4.10.2] - 2025-12-08
+## 2025-12-08: Patch Release [4.10.2]
 
 ### Changed
 
@@ -2501,7 +2495,6 @@ dify app `kaye_cash_tracker`:
 - improve push branching logic, add a fail answer node
 - improve party_from and party_to extraction in prompt to prefer using given entries
 
-[4.10.2]: https://github.com/kami-lel/kaye-engine/compare/v4.10.1...v4.10.2
 
 
 
@@ -2514,9 +2507,7 @@ dify app `kaye_cash_tracker`:
 
 
 
-
-
-## [4.10.1] - 2025-11-24
+## 2025-11-24: Patch Release [4.10.1]
 
 ### Changed
 
@@ -2524,7 +2515,6 @@ dify app `kaye_cash_tracker`:
 - dify app `kaye_cash_tracker`: use `|` for push trigger
 - dify app `kaye_event_radar`: generate URLs of various websites for better interactions
 
-[4.10.1]: https://github.com/kami-lel/kaye-engine/compare/v4.10.0...v4.10.1
 
 
 
@@ -2537,15 +2527,12 @@ dify app `kaye_cash_tracker`:
 
 
 
-
-
-## [4.10.0] - 2025-11-20
+## 2025-11-20: Minor Release [4.10.0]
 
 ### Added
 
 - dify app `kaye_event_radar`, based on previous prompt-based role *Event Search*
 
-[4.10.0]: https://github.com/kami-lel/kaye-engine/compare/v4.9.1...v4.10.0
 
 
 
@@ -2558,11 +2545,7 @@ dify app `kaye_cash_tracker`:
 
 
 
-
-
-
-
-## [4.9.1] - 2025-11-19
+## 2025-11-19: Patch Release [4.9.1]
 
 ### Changed
 
@@ -2585,7 +2568,6 @@ Python CLI, change args:
 - change to `-F` (from `-f`)
 - change to `--target-file` (from `--destination-file`)
 
-[4.9.1]: https://github.com/kami-lel/kaye-engine/compare/v4.9.0...v4.9.1
 
 
 
@@ -2598,13 +2580,7 @@ Python CLI, change args:
 
 
 
-
-
-
-
-
-
-## [4.9.0] - 2025-10-04
+## 2025-10-04: Minor Release [4.9.0]
 
 ### Added
 
@@ -2639,7 +2615,6 @@ CLI:
 
 - functions of cli `kaye generate_vsc_continue_prompts`
 
-[4.9.0]: https://github.com/kami-lel/kaye-engine/compare/v4.8.1...v4.9.0
 
 
 
@@ -2652,11 +2627,7 @@ CLI:
 
 
 
-
-
-
-
-## [4.8.1] - 2025-09-25
+## 2025-09-25: Patch Release [4.8.1]
 
 ### Added
 
@@ -2673,7 +2644,6 @@ re `dify_studio/`:
 - select emojis for each app
 - use only Python code node instead of Jinja2 template node
 
-[4.8.1]: https://github.com/kami-lel/kaye-engine/compare/v4.8.0...v4.8.1
 
 
 
@@ -2686,16 +2656,7 @@ re `dify_studio/`:
 
 
 
-
-
-
-
-
-
-
-
-
-## [4.8.0] - 2025-09-17
+## 2025-09-17: Minor Release [4.8.0]
 
 ### Added
 
@@ -2707,7 +2668,6 @@ re `dify_studio/`:
 
 - abbreviations in `prompt_corpus.md`
 
-[4.8.0]: https://github.com/kami-lel/kaye-engine/compare/v4.7.6...v4.8.0
 
 
 
@@ -2720,11 +2680,7 @@ re `dify_studio/`:
 
 
 
-
-
-
-
-## [4.7.6] - 2025-09-09
+## 2025-09-09: Patch Release [4.7.6]
 
 ### Added
 
@@ -2742,7 +2698,6 @@ re `dify_studio/`:
 
 - update abbreviations in `prompt_corpus.md`
 
-[4.7.6]: https://github.com/kami-lel/kaye-engine/compare/v4.7.5...v4.7.6
 
 
 
@@ -2755,14 +2710,12 @@ re `dify_studio/`:
 
 
 
-
-## [4.7.5] - 2025-08-14
+## 2025-08-14: Patch Release [4.7.5]
 
 ### Changed
 
 - improve role `git commit message`
 
-[4.7.5]: https://github.com/kami-lel/kaye-engine/compare/v4.7.4...v4.7.5
 
 
 
@@ -2775,8 +2728,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.7.4] - 2025-08-14
+## 2025-08-14: Patch Release [4.7.4]
 
 ### Removed
 
@@ -2788,7 +2740,6 @@ re `dify_studio/`:
 - update blueprints `librarian` & `librarian_bibliographer` to be used as prompt during chat
 - blueprint `kyc` for missing sections
 
-[4.7.4]: https://github.com/kami-lel/kaye-engine/compare/v4.7.3...v4.7.4
 
 
 
@@ -2801,8 +2752,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.7.3] - 2025-08-14
+## 2025-08-14: Patch Release [4.7.3]
 
 ### Added
 
@@ -2828,7 +2778,6 @@ re `dify_studio/`:
 - restore section `Introduction` which was accidentally deleted
 - stronger tone in paragraph preceding Understandable Abbreviations, forbid agent use these abbrs
 
-[4.7.3]: https://github.com/kami-lel/kaye-engine/compare/v4.7.2...v4.7.3
 
 
 
@@ -2841,8 +2790,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.7.2] - 2025-08-12
+## 2025-08-12: Patch Release [4.7.2]
 
 ### Added
 
@@ -2855,7 +2803,6 @@ re `dify_studio/`:
 - split the single abbreviation table into 3 sub-lists. Utilize these abbrs in various prompts
 - improve role `git_commit_message` to avoid generated output being wordy
 
-[4.7.2]: https://github.com/kami-lel/kaye-engine/compare/v4.7.1...v4.7.2
 
 
 
@@ -2868,8 +2815,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.7.1] - 2025-08-11
+## 2025-08-11: Patch Release [4.7.1]
 
 ### Changed
 
@@ -2880,7 +2826,6 @@ re `dify_studio/`:
 - more clearly define `Title Case`
 - blueprint settings of `conversation_title_generation` and `conversation_follow_up_generation`
 
-[4.7.1]: https://github.com/kami-lel/kaye-engine/compare/v4.7.0...v4.7.1
 
 
 
@@ -2893,8 +2838,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.7.0] - 2025-08-11
+## 2025-08-11: Minor Release [4.7.0]
 
 ### Added
 
@@ -2907,7 +2851,6 @@ re `dify_studio/`:
 - consolidate content related to *capitalization* under section `Capitalization Style`
 - content of `Comment Section Headings` to be 3-level systems
 
-[4.7.0]: https://github.com/kami-lel/kaye-engine/compare/v4.6.2...v4.7.0
 
 
 
@@ -2919,13 +2862,13 @@ re `dify_studio/`:
 
 
 
-## [4.6.2] - 2025-08-10
+
+## 2025-08-10: Patch Release [4.6.2]
 
 ### Added
 
 - blueprint `rapid`
 
-[4.6.2]: https://github.com/kami-lel/kaye-engine/compare/v4.6.1...v4.6.2
 
 
 
@@ -2937,7 +2880,8 @@ re `dify_studio/`:
 
 
 
-## [4.6.1] - 2025-08-08
+
+## 2025-08-08: Patch Release [4.6.1]
 
 ### Added
 
@@ -2956,7 +2900,6 @@ re `dify_studio/`:
 - re-organize & simplify all tests
 - add section divider in `__main__.py` for better visual clarity
 
-[4.6.1]: https://github.com/kami-lel/kaye-engine/compare/v4.6.0...v4.6.1
 
 
 
@@ -2969,8 +2912,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.6.0] - 2025-08-07
+## 2025-08-07: Minor Release [4.6.0]
 
 ### Added
 
@@ -2993,7 +2935,6 @@ re `dify_studio/`:
 - corpus parsing will now keep empty lines
 - ensure consistent empty lines before section header
 
-[4.6.0]: https://github.com/kami-lel/kaye-engine/compare/v4.5.2...v4.6.0
 
 
 
@@ -3006,8 +2947,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.5.2] - 2025-07-30
+## 2025-07-30: Patch Release [4.5.2]
 
 ### Added
 
@@ -3022,7 +2962,6 @@ re `dify_studio/`:
 
 - update tests criteria to accommodate new features
 
-[4.5.2]: https://github.com/kami-lel/kaye-engine/compare/v4.5.1...v4.5.2
 
 
 
@@ -3035,13 +2974,12 @@ re `dify_studio/`:
 
 
 
-## [4.5.1] - 2025-07-27
+## 2025-07-27: Patch Release [4.5.1]
 
 ### Changed
 
 - improve *Conversation Follow Up Generation* role (in `prompt_corpus.md`) to generate answers as follow-ups
 
-[4.5.1]: https://github.com/kami-lel/kaye-engine/compare/v4.5.0...v4.5.1
 
 
 
@@ -3054,9 +2992,7 @@ re `dify_studio/`:
 
 
 
-
-
-## [4.5.0] - 2025-07-27
+## 2025-07-27: Minor Release [4.5.0]
 
 ### Added
 
@@ -3069,7 +3005,6 @@ re `dify_studio/`:
 - include more sections & improve in `prompt_writer` blueprint
 - minor language fix in `prompt_corpus.md`
 
-[4.5.0]: https://github.com/kami-lel/kaye-engine/compare/v4.4.1...v4.5.0
 
 
 
@@ -3082,14 +3017,12 @@ re `dify_studio/`:
 
 
 
-
-## [4.4.1] - 2025-07-09
+## 2025-07-09: Release [4.4.1]
 ### Changed
 - rename prompt blueprint `kyc` (abbr Kaye Code) from `code`
 - create Commentary Language section in `prompt_corpus.md` for comment writing style
 - update various tests
 
-[4.4.1]: https://github.com/kami-lel/kaye-engine/compare/v4.4...v4.4.1
 
 
 
@@ -3102,8 +3035,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.4] - 2025-06-05
+## 2025-06-05: Release [4.4]
 ### Changed
 - prompt_blueprint.py: add render datetime in version
 - prompt_corpus.md:
@@ -3111,7 +3043,6 @@ re `dify_studio/`:
   - reorder Peer Coder role alphabetically
   - improve Art Tutor role with image orientation, paragraph prompts
 
-[4.4]: https://github.com/kami-lel/kaye-engine/compare/v4.3.1...v4.4
 
 
 
@@ -3124,8 +3055,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.3.1] - 2025-06-03
+## 2025-06-03: Release [4.3.1]
 ### Fixed
 - fix bug in `tarot_reader.txt`, prompt generation issue
 ### Changed
@@ -3133,7 +3063,6 @@ re `dify_studio/`:
   - improve Conversation section for language consistency
   - improve Art Tutor role for better interaction
 
-[4.3.1]: https://github.com/kami-lel/kaye-engine/compare/v4.3...v4.3.1
 
 
 
@@ -3146,8 +3075,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.3] - 2025-06-03
+## 2025-06-03: Release [4.3]
 ### Changed
 - prompt_corpus.md:
   - reorganize introduction, personality, emotion response format
@@ -3157,7 +3085,6 @@ re `dify_studio/`:
     - add 2d data declarations section
   - add new Art Tutor role
 
-[4.3]: https://github.com/kami-lel/kaye-engine/compare/v4.2.2...v4.3
 
 
 
@@ -3170,15 +3097,13 @@ re `dify_studio/`:
 
 
 
-
-## [4.2.2] - 2025-06-02
+## 2025-06-02: Patch Release [4.2.2]
 ### Changed
 - rename prompt role Peer Coder (from Code Assistant)
 - add Qt framework support in Peer Coder role
 - improve git commit message role for shorter results
 - fix bibliographer typo across project
 
-[4.2.2]: https://github.com/kami-lel/kaye-engine/compare/v4.2.1...v4.2.2
 
 
 
@@ -3191,12 +3116,10 @@ re `dify_studio/`:
 
 
 
-
-## [4.2.1] - 2025-05-31
+## 2025-05-31: Release [4.2.1]
 ### Changed
 - add language switch in title generation role
 
-[4.2.1]: https://github.com/kami-lel/kaye-engine/compare/v4.2...v4.2.1
 
 
 
@@ -3209,14 +3132,12 @@ re `dify_studio/`:
 
 
 
-
-## [4.2] - 2025-05-31
+## 2025-05-31: Release [4.2]
 ### Added
 - new prompt role Tarot Reader
 ### Changed
 - reorganize Kaye personality prompts; move "Sir" mentions to Character section
 
-[4.2]: https://github.com/kami-lel/kaye-engine/compare/v4.1...v4.2
 
 
 
@@ -3229,13 +3150,11 @@ re `dify_studio/`:
 
 
 
-
-## [4.1] - 2025-05-24
+## 2025-05-24: Release [4.1]
 ### Changed
 - prompt comments include blueprint name info
 - improve CLI `kaye prompt ls` printout layout
 
-[4.1]: https://github.com/kami-lel/kaye-engine/compare/v4.0.2...v4.1
 
 
 
@@ -3248,12 +3167,10 @@ re `dify_studio/`:
 
 
 
-
-## [4.0.2] - 2025-05-24
+## 2025-05-24: Patch Release [4.0.2]
 ### Fixed
 - include non-Python files (.md) in Python package
 
-[4.0.2]: https://github.com/kami-lel/kaye-engine/compare/v4.0.1...v4.0.2
 
 
 
@@ -3266,15 +3183,13 @@ re `dify_studio/`:
 
 
 
-
-## [4.0.1] - 2025-05
+## 2025-05: Release [4.0.1]
 ### Changed
 - improve conversation language consistency in prompt corpus
 ### Fixed
 - fix CLI `kaye prompt show` blueprint retrieval bug
 - fix conflicting `-f` CLI flag issue
 
-[4.0.1]: https://github.com/kami-lel/kaye-engine/compare/v4.0...v4.0.1
 
 
 
@@ -3287,8 +3202,7 @@ re `dify_studio/`:
 
 
 
-
-## [4.0] - 2025-05-13
+## 2025-05-13: Release [4.0]
 ### Added
 - implement CLI for module
 - add parsers for:
@@ -3298,7 +3212,6 @@ re `dify_studio/`:
   - `python -m kaye prompt show`
 - implement technical blueprints in `prompt_blueprint_loader.py`
 
-[4.0]: https://github.com/kami-lel/kaye-engine/compare/v3.3...v4.0
 
 
 
@@ -3311,8 +3224,7 @@ re `dify_studio/`:
 
 
 
-
-## [3.3] - 2025-05-09
+## 2025-05-09: Release [3.3]
 ### Changed
 - refactor prompt corpus from full prompt tree in `gen_prompt`
 - refactor prompt blueprint from prompt template
@@ -3320,7 +3232,6 @@ re `dify_studio/`:
 - reorganize tests
 - append kaye version at end of rendered prompt
 
-[3.3]: https://github.com/kami-lel/kaye-engine/compare/v3.2...v3.3
 
 
 
@@ -3333,12 +3244,10 @@ re `dify_studio/`:
 
 
 
-
-## [3.2] - 2025-04-18
+## 2025-04-18: Release [3.2]
 ### Changed
 - merge dev branch
 
-[3.2]: https://github.com/kami-lel/kaye-engine/compare/v3.1...v3.2
 
 
 
@@ -3351,12 +3260,10 @@ re `dify_studio/`:
 
 
 
-
-## [3.1] - 2025-03-19
+## 2025-03-19: Release [3.1]
 ### Added
 - implement `PromptTemplate` and tests
 
-[3.1]: https://github.com/kami-lel/kaye-engine/compare/v3.0...v3.1
 
 
 
@@ -3369,14 +3276,12 @@ re `dify_studio/`:
 
 
 
-
-## [3.0] - 2025-03-16
+## 2025-03-16: Release [3.0]
 ### Changed
 - rewrite `gen_prompt` module using `anytree`
 - remove vscode plugin-related module
 - update full prompt
 
-[3.0]: https://github.com/kami-lel/kaye-engine/compare/v2.2.1...v3.0
 
 
 
@@ -3389,14 +3294,12 @@ re `dify_studio/`:
 
 
 
-
-## [2.2.1] - 2025-01-22
+## 2025-01-22: Release [2.2.1]
 ### Added
 - add prompt for C#
 ### Changed
 - apply minor adjustments
 
-[2.2.1]: https://github.com/kami-lel/kaye-engine/compare/v2.2...v2.2.1
 
 
 
@@ -3409,8 +3312,7 @@ re `dify_studio/`:
 
 
 
-
-## [2.2] - 2025-03-16
+## 2025-03-16: Release [2.2]
 ### Added
 - add general role
 ### Changed
@@ -3419,7 +3321,6 @@ re `dify_studio/`:
 - update DDC tag format in librarian role
 - apply minor format adjustments
 
-[2.2]: https://github.com/kami-lel/kaye-engine/compare/v2.1...v2.2
 
 
 
@@ -3432,8 +3333,7 @@ re `dify_studio/`:
 
 
 
-
-## [2.1] - 2025-03-16
+## 2025-03-16: Release [2.1]
 ### Added
 - add git diff summary role
 ### Changed
@@ -3441,7 +3341,6 @@ re `dify_studio/`:
 - rename commit message writer role to git commit message writer
 - update other files to accommodate renaming
 
-[2.1]: https://github.com/kami-lel/kaye-engine/compare/v2.0...v2.1
 
 
 
@@ -3454,8 +3353,7 @@ re `dify_studio/`:
 
 
 
-
-## [2.0] - 2025-03-16
+## 2025-03-16: Release [2.0]
 ### Added
 - create `.gitignore` file
 - add `requirement.txt`
@@ -3463,7 +3361,6 @@ re `dify_studio/`:
 - create `static_prompts` directory with `generate_static_prompts.py` script
 - add initial tests
 
-[2.0]: https://github.com/kami-lel/kaye-engine/compare/v1.4...v2.0
 
 
 
@@ -3476,8 +3373,7 @@ re `dify_studio/`:
 
 
 
-
-## [1.4] - 2025-03-16
+## 2025-03-16: Release [1.4]
 ### Added
 - add secretary role
 - add librarian role
@@ -3485,7 +3381,6 @@ re `dify_studio/`:
 - use ISO 639-1 language codes in prompts
 - apply other prompt adjustments
 
-[1.4]: https://github.com/kami-lel/kaye-engine/compare/v1.3...v1.4
 
 
 
@@ -3498,14 +3393,12 @@ re `dify_studio/`:
 
 
 
-
-## [1.3] - 2025-03-16
+## 2025-03-16: Release [1.3]
 ### Added
 - add editor role
 - add encyclopedia role source citation
 - add python docstring example for boolean-returning functions
 
-[1.3]: https://github.com/kami-lel/kaye-engine/compare/v1.2...v1.3
 
 
 
@@ -3518,14 +3411,12 @@ re `dify_studio/`:
 
 
 
-
-## [1.2] - 2025-03-16
+## 2025-03-16: Release [1.2]
 ### Added
 - add abbreviation list for roles
 ### Changed
 - reorganize prompt around role concept
 
-[1.2]: https://github.com/kami-lel/kaye-engine/compare/v1.1...v1.2
 
 
 
@@ -3538,8 +3429,7 @@ re `dify_studio/`:
 
 
 
-
-## [1.1] - 2025-03-16
+## 2025-03-16: Release [1.1]
 ### Added
 - create `prompt/` directory
 - add `commit_message.md` file
@@ -3547,7 +3437,6 @@ re `dify_studio/`:
 - capitalize Sir reference in `system_message.md`
 - rename section mission to task in `system_message.md`
 
-[1.1]: https://github.com/kami-lel/kaye-engine/compare/v1.0...v1.1
 
 
 
@@ -3560,36 +3449,130 @@ re `dify_studio/`:
 
 
 
-
-## [1.0] - 2025-03-16
+## 2025-03-16: Release [1.0]
 ### Added
 - initial prompt for Kaye with mission adapted from ChatGPT - Genie AI extension
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[unreleased]: https://github.com/kami-lel/kaye-engine/compare/v13.0.3...dev
+[13.0.3]: https://github.com/kami-lel/kaye-engine/compare/v13.0.2...v13.0.3
+[13.0.2]: https://github.com/kami-lel/kaye-engine/compare/v13.0.1...v13.0.2
+[13.0.1]: https://github.com/kami-lel/kaye-engine/compare/v13.0.0...v13.0.1
+[13.0.0]: https://github.com/kami-lel/kaye-engine/compare/v12.0.0...v13.0.0
+[12.0.0]: https://github.com/kami-lel/kaye-engine/compare/v11.1.0...v12.0.0
+[11.1.0]: https://github.com/kami-lel/kaye-engine/compare/v11.0.1...v11.1.0
+[11.0.1]: https://github.com/kami-lel/kaye-engine/compare/v11.0.0...v11.0.1
+[11.0.0]: https://github.com/kami-lel/kaye-engine/compare/v10.0.0...v11.0.0
+[10.0.0]: https://github.com/kami-lel/kaye-engine/compare/v9.1.0-beta...v10.0.0
+[9.1.0-beta]: https://github.com/kami-lel/kaye-engine/compare/v9.0.0...v9.1.0-beta
+[9.0.0]: https://github.com/kami-lel/kaye-engine/compare/v8.1.0...v9.0.0
+[8.1.0]: https://github.com/kami-lel/kaye-engine/compare/v8.0.0...v8.1.0
+[8.0.0]: https://github.com/kami-lel/kaye-engine/compare/v7.5.0...v8.0.0
+[7.5.0]: https://github.com/kami-lel/kaye-engine/compare/v7.4.0...v7.5.0
+[7.4.0]: https://github.com/kami-lel/kaye-engine/compare/v7.3.0...v7.4.0
+[7.3.0]: https://github.com/kami-lel/kaye-engine/compare/v7.2.0...v7.3.0
+[7.2.0]: https://github.com/kami-lel/kaye-engine/compare/v7.1.0...v7.2.0
+[7.1.0]: https://github.com/kami-lel/kaye-engine/compare/v7.0.0...v7.1.0
+[7.0.0]: https://github.com/kami-lel/kaye-engine/compare/v6.11.0...v7.0.0
+[6.11.0]: https://github.com/kami-lel/kaye-engine/compare/v6.10.2...v6.11.0
+[6.10.2]: https://github.com/kami-lel/kaye-engine/compare/v6.10.1...v6.10.2
+[6.10.1]: https://github.com/kami-lel/kaye-engine/compare/v6.10.0...v6.10.1
+[6.10.0]: https://github.com/kami-lel/kaye-engine/compare/v6.9.0...v6.10.0
+[6.9.0]: https://github.com/kami-lel/kaye-engine/compare/v6.8.3...v6.9.0
+[6.8.3]: https://github.com/kami-lel/kaye-engine/compare/v6.8.2...v6.8.3
+[6.8.2]: https://github.com/kami-lel/kaye-engine/compare/v6.8.1...v6.8.2
+[6.8.1]: https://github.com/kami-lel/kaye-engine/compare/v6.8.0...v6.8.1
+[6.8.0]: https://github.com/kami-lel/kaye-engine/compare/v6.7.0...v6.8.0
+[6.7.0]: https://github.com/kami-lel/kaye-engine/compare/v6.6.0...v6.7.0
+[6.6.0]: https://github.com/kami-lel/kaye-engine/compare/v6.5.1...v6.6.0
+[6.5.1]: https://github.com/kami-lel/kaye-engine/compare/v6.5.0...v6.5.1
+[6.5.0]: https://github.com/kami-lel/kaye-engine/compare/v6.4.0...v6.5.0
+[6.4.0]: https://github.com/kami-lel/kaye-engine/compare/v6.3.0...v6.4.0
+[6.3.0]: https://github.com/kami-lel/kaye-engine/compare/v6.2.1...v6.3.0
+[6.2.1]: https://github.com/kami-lel/kaye-engine/compare/v6.2.0...v6.2.1
+[6.2.0]: https://github.com/kami-lel/kaye-engine/compare/v6.1.0...v6.2.0
+[6.1.0]: https://github.com/kami-lel/kaye-engine/compare/v6.0.0...v6.1.0
+[6.0.0]: https://github.com/kami-lel/kaye-engine/compare/v5.5.0...v6.0.0
+[5.5.0]: https://github.com/kami-lel/kaye-engine/compare/v5.4.1...v5.5.0
+[5.4.1]: https://github.com/kami-lel/kaye-engine/compare/v5.4.0...v5.4.1
+[5.4.0]: https://github.com/kami-lel/kaye-engine/compare/v5.3.0...v5.4.0
+[5.3.0]: https://github.com/kami-lel/kaye-engine/compare/v5.2.2...v5.3.0
+[5.2.2]: https://github.com/kami-lel/kaye-engine/compare/v5.2.1...v5.2.2
+[5.2.1]: https://github.com/kami-lel/kaye-engine/compare/v5.2.0...v5.2.1
+[5.2.0]: https://github.com/kami-lel/kaye-engine/compare/v5.1.0...v5.2.0
+[5.1.0]: https://github.com/kami-lel/kaye-engine/compare/v5.0.1...v5.1.0
+[5.0.1]: https://github.com/kami-lel/kaye-engine/compare/v5.0.0...v5.0.1
+[5.0.0]: https://github.com/kami-lel/kaye-engine/compare/v4.12.1...v5.0.0
+[4.12.1]: https://github.com/kami-lel/kaye-engine/compare/v4.12.0...v4.12.1
+[4.12.0]: https://github.com/kami-lel/kaye-engine/compare/v4.11.0...v4.12.0
+[4.11.0]: https://github.com/kami-lel/kaye-engine/compare/v4.10.2...v4.11.0
+[4.10.2]: https://github.com/kami-lel/kaye-engine/compare/v4.10.1...v4.10.2
+[4.10.1]: https://github.com/kami-lel/kaye-engine/compare/v4.10.0...v4.10.1
+[4.10.0]: https://github.com/kami-lel/kaye-engine/compare/v4.9.1...v4.10.0
+[4.9.1]: https://github.com/kami-lel/kaye-engine/compare/v4.9.0...v4.9.1
+[4.9.0]: https://github.com/kami-lel/kaye-engine/compare/v4.8.1...v4.9.0
+[4.8.1]: https://github.com/kami-lel/kaye-engine/compare/v4.8.0...v4.8.1
+[4.8.0]: https://github.com/kami-lel/kaye-engine/compare/v4.7.6...v4.8.0
+[4.7.6]: https://github.com/kami-lel/kaye-engine/compare/v4.7.5...v4.7.6
+[4.7.5]: https://github.com/kami-lel/kaye-engine/compare/v4.7.4...v4.7.5
+[4.7.4]: https://github.com/kami-lel/kaye-engine/compare/v4.7.3...v4.7.4
+[4.7.3]: https://github.com/kami-lel/kaye-engine/compare/v4.7.2...v4.7.3
+[4.7.2]: https://github.com/kami-lel/kaye-engine/compare/v4.7.1...v4.7.2
+[4.7.1]: https://github.com/kami-lel/kaye-engine/compare/v4.7.0...v4.7.1
+[4.7.0]: https://github.com/kami-lel/kaye-engine/compare/v4.6.2...v4.7.0
+[4.6.2]: https://github.com/kami-lel/kaye-engine/compare/v4.6.1...v4.6.2
+[4.6.1]: https://github.com/kami-lel/kaye-engine/compare/v4.6.0...v4.6.1
+[4.6.0]: https://github.com/kami-lel/kaye-engine/compare/v4.5.2...v4.6.0
+[4.5.2]: https://github.com/kami-lel/kaye-engine/compare/v4.5.1...v4.5.2
+[4.5.1]: https://github.com/kami-lel/kaye-engine/compare/v4.5.0...v4.5.1
+[4.5.0]: https://github.com/kami-lel/kaye-engine/compare/v4.4.1...v4.5.0
+[4.4.1]: https://github.com/kami-lel/kaye-engine/compare/v4.4...v4.4.1
+[4.4]: https://github.com/kami-lel/kaye-engine/compare/v4.3.1...v4.4
+[4.3.1]: https://github.com/kami-lel/kaye-engine/compare/v4.3...v4.3.1
+[4.3]: https://github.com/kami-lel/kaye-engine/compare/v4.2.2...v4.3
+[4.2.2]: https://github.com/kami-lel/kaye-engine/compare/v4.2.1...v4.2.2
+[4.2.1]: https://github.com/kami-lel/kaye-engine/compare/v4.2...v4.2.1
+[4.2]: https://github.com/kami-lel/kaye-engine/compare/v4.1...v4.2
+[4.1]: https://github.com/kami-lel/kaye-engine/compare/v4.0.2...v4.1
+[4.0.2]: https://github.com/kami-lel/kaye-engine/compare/v4.0.1...v4.0.2
+[4.0.1]: https://github.com/kami-lel/kaye-engine/compare/v4.0...v4.0.1
+[4.0]: https://github.com/kami-lel/kaye-engine/compare/v3.3...v4.0
+[3.3]: https://github.com/kami-lel/kaye-engine/compare/v3.2...v3.3
+[3.2]: https://github.com/kami-lel/kaye-engine/compare/v3.1...v3.2
+[3.1]: https://github.com/kami-lel/kaye-engine/compare/v3.0...v3.1
+[3.0]: https://github.com/kami-lel/kaye-engine/compare/v2.2.1...v3.0
+[2.2.1]: https://github.com/kami-lel/kaye-engine/compare/v2.2...v2.2.1
+[2.2]: https://github.com/kami-lel/kaye-engine/compare/v2.1...v2.2
+[2.1]: https://github.com/kami-lel/kaye-engine/compare/v2.0...v2.1
+[2.0]: https://github.com/kami-lel/kaye-engine/compare/v1.4...v2.0
+[1.4]: https://github.com/kami-lel/kaye-engine/compare/v1.3...v1.4
+[1.3]: https://github.com/kami-lel/kaye-engine/compare/v1.2...v1.3
+[1.2]: https://github.com/kami-lel/kaye-engine/compare/v1.1...v1.2
+[1.1]: https://github.com/kami-lel/kaye-engine/compare/v1.0...v1.1
 [1.0]: https://github.com/kami-lel/kaye-engine/releases/tag/v1.0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 [^format]: CHANGELOG format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); Version scheme adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
