@@ -30,6 +30,9 @@ class TestRegisterCliSubcommands:
         for argv in (
             ["blueprint"],
             ["claude"],
+            ["codex"],
+            ["grok"],
+            ["k"],
             ["continue"],
             ["hermes", "F"],
             ["m", "F"],
@@ -76,6 +79,9 @@ class TestRegisterCliMainParser:
         for argv in (
             ["blueprint"],
             ["claude"],
+            ["codex"],
+            ["grok"],
+            ["k"],
             ["continue"],
             ["hermes", "F"],
             ["m", "F"],
