@@ -7,6 +7,10 @@ define ``GrokPlatform``, ``GROK_PLATFORM`` -- the xAI Grok terminal
 
 import kamilog
 from kaye_engine.cli.grok import LOGGER_GROK_NAME
+from kaye_engine.cli.grok.marketplace.manifest import (
+    GrokMarketplace,
+    GrokMarketplacePlugin,
+)
 from kaye_engine.cli.grok.plugin.manifest import GrokPluginManifest
 from kaye_engine.cli.plugin_platform.package_meta import get_plugin_keywords
 from kaye_engine.cli.plugin_platform.platform import PluginPlatform
@@ -26,6 +30,7 @@ class GrokPlatform(PluginPlatform):  ###########################################
     default_surface = ("grok",)
     logger_name = LOGGER_GROK_NAME
     manifest_class = GrokPluginManifest
+    marketplace_class = GrokMarketplace
 
     def write_plugin_manifest(self, plugin_root, consumer, meta):
         plugin_name = consumer.canonical_name
@@ -40,12 +45,15 @@ class GrokPlatform(PluginPlatform):  ###########################################
             keywords=get_plugin_keywords(meta, plugin_name),
         ).write(logger, plugin_root)
 
-    # TODO marketplace hooks land with the Grok marketplace export
     def build_marketplace_entry(self, consumer, meta, source):
-        raise NotImplementedError
+        return GrokMarketplacePlugin(
+            name=consumer.canonical_name, path=source
+        )
 
     def write_marketplace_manifest(self, root, name, entries, engine_meta):
-        raise NotImplementedError
+        return self.marketplace_class(name=name, plugins=list(entries)).write(
+            logger, root
+        )
 
 
 # the one Grok terminal platform instance every exporter shares

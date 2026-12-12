@@ -9,10 +9,12 @@ import json
 
 import kamilog
 import pytest
-from kaye_engine.cli.grok.plugin import parser as plugin_parser
 from kaye_engine.cli.grok.plugin.export import export_grok_plugins_as_folders
 from kaye_engine.cli.grok.plugin.manifest import GrokWindowPluginManifest
-from kaye_engine.cli.grok.window_platform import GROK_WINDOW_PLATFORM
+from kaye_engine.cli.grok.window_platform import (
+    GROK_WINDOW_PLATFORM,
+    select_grok_platform,
+)
 
 from tests.cli.grok.grok_plugin_test import two_consumers
 
@@ -29,9 +31,9 @@ def _read(path):
 class TestSurfaceSelection:
 
     def test_grok_and_window_pick_their_platform(_):
-        assert plugin_parser._select_grok_platform(["grok"]).name == "grok"
+        assert select_grok_platform(["grok"]).name == "grok"
         assert (
-            plugin_parser._select_grok_platform(["grok-window"]).name
+            select_grok_platform(["grok-window"]).name
             == "grok-window"
         )
 
@@ -40,7 +42,7 @@ class TestSurfaceSelection:
     )
     def test_other_surfaces_refused(_, names):
         with pytest.raises(ValueError):
-            plugin_parser._select_grok_platform(names)
+            select_grok_platform(names)
 
 
 class TestWindowManifest:
