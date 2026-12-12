@@ -3,6 +3,7 @@
 from argparse import RawDescriptionHelpFormatter
 
 from kaye_engine.cli.grok import GROK_DOC_DESCRIPTION
+from kaye_engine.cli.grok.build.parser import register_grok_build_parser
 from kaye_engine.cli.grok.marketplace.parser import (
     register_grok_marketplace_parser,
 )
@@ -37,3 +38,4 @@ def register_cli_grok_parser(  #################################################
     register_grok_marketplace_parser(grok_subparser)
     register_grok_skills_parser(grok_subparser)
     register_grok_user_prompt_parser(grok_subparser)
+    register_grok_build_parser(grok_subparser)
