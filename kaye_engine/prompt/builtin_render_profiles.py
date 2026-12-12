@@ -1,7 +1,7 @@
 """
 builtin_render_profiles.py
 
-define ``register_builtin_render_profiles`` -- registers the 6 render
+define ``register_builtin_render_profiles`` -- registers the 8 render
 profiles the engine ships, each with its remark, and runs once when
 ``kaye_engine.prompt`` is imported
 """
@@ -89,6 +89,18 @@ _CODEX_AFFORDANCES = tuple(
     if name.startswith("Codex:")
 ) + ("git", "QwenImage")
 
+# every Grok terminal tool variant, plus git and the image model
+_GROK_AFFORDANCES = tuple(
+    name
+    for _, variants in BUILTIN_AFFORDANCES.values()
+    for name in variants
+    if name.startswith("Grok:")
+) + ("git", "QwenImage")
+
+# the Grok Agents Window documents no tool name, so no Grok variant: every
+# tool affordance renders its Fallback
+_GROK_WINDOW_AFFORDANCES = ("git", "QwenImage")
+
 # identity marker every Claude surface shares
 _UNIVERSAL_SIDECAR = "for Claude"
 
@@ -97,6 +109,11 @@ _HERMES_SIDECAR = "for Hermes"
 
 # platform-identity marker of the OpenAI Codex surface
 _CODEX_SIDECAR = "for Codex"
+
+# platform-identity markers of the Grok surfaces: the first on both, the
+# second on the Agents Window alone
+_GROK_SIDECAR = "for Grok"
+_GROK_WINDOW_SIDECAR = "for Grok Window"
 
 # every surface renders {avoid} content inline, unconditionally
 _AVOID_SIDECAR = "avoid"
@@ -128,7 +145,7 @@ def _claude_profile(affordances, identity_name):
 # Main Entry Point  ############################################################
 def register_builtin_render_profiles():
     """
-    register the built-in affordances and the 6 built-in render profiles
+    register the built-in affordances and the 8 built-in render profiles
     into ``render_profile_registry``, skipping any name already
     registered, so a repeated call stays idempotent instead of raising
     """
@@ -190,6 +207,35 @@ def register_builtin_render_profiles():
                 + ("[{}]".format(_CODEX_SIDECAR), _AVOID_SIDECAR),
             ),
             "OpenAI Codex: CLI, IDE extension, app",
+        ),
+        # the Grok tool variants plus git and the image model, plus the Grok
+        # identity marker
+        (
+            "grok",
+            RenderProfile(
+                variants=_GROK_AFFORDANCES,
+                conditional_sidecars=tuple(
+                    "[{}]".format(name) for name in _GROK_AFFORDANCES
+                )
+                + ("[{}]".format(_GROK_SIDECAR), _AVOID_SIDECAR),
+            ),
+            "xAI Grok terminal: grok",
+        ),
+        # git and the image model alone, plus both Grok identity markers
+        (
+            "grok-window",
+            RenderProfile(
+                variants=_GROK_WINDOW_AFFORDANCES,
+                conditional_sidecars=tuple(
+                    "[{}]".format(name) for name in _GROK_WINDOW_AFFORDANCES
+                )
+                + (
+                    "[{}]".format(_GROK_SIDECAR),
+                    "[{}]".format(_GROK_WINDOW_SIDECAR),
+                    _AVOID_SIDECAR,
+                ),
+            ),
+            "xAI Grok Agents Window",
         ),
     )
 
