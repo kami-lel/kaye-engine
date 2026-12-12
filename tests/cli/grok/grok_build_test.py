@@ -5,7 +5,9 @@ test: ``grok build`` -- stage 1 payload joined to stage 2 placing, against
 temp folders only
 """
 
+import io
 import json
+import tarfile
 from argparse import ArgumentParser
 from pathlib import Path
 from unittest.mock import patch
@@ -14,6 +16,9 @@ import pytest
 from kaye_engine import setup_grok_cli
 from kaye_engine.cli import grok
 from kaye_engine.cli.grok.build.payload import generate_grok_payload
+from kaye_engine.cli.github_release.grok_installer_linux import (
+    build_grok_linux_installer,
+)
 from kaye_engine.cli.grok.main import register_cli_grok_parser
 from kaye_engine.cli.plugin_platform import package_meta
 from kaye_engine.consumer import register_consumer
@@ -147,3 +152,18 @@ class TestContent:
         local = tmp_path / "cursor/plugins/local/pkg-one"
         assert (local / ".cursor-plugin/plugin.json").is_file()
         assert (tmp_path / "grok/kaye-user-rules.md").is_file()
+
+
+class TestReleaseInstaller:
+
+    def test_unpacked_linux_installer_holds_the_payload(_, tmp_path):
+        direct = generate_grok_payload(tmp_path / "direct")
+        run = tmp_path / "installer.run"
+
+        build_grok_linux_installer(run, generate_grok_payload)
+
+        archive = run.read_bytes()
+        archive = archive[archive.index(b"\x1f\x8b") :]
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(tmp_path / "out", filter="data")
+        assert _snapshot(tmp_path / "out" / "payload") == _snapshot(direct)
