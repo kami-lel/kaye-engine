@@ -16,7 +16,7 @@ from kaye_engine.cli.grok import (
     LOGGER_GROK_NAME,
     get_grok_home,
 )
-from kaye_engine.cli.grok.window_platform import select_grok_platform
+from kaye_engine.cli.grok.window_platform import resolve_grok_folder
 from kaye_engine.cli.render_profile_description import (
     RENDER_PROFILE_DESCRIPTION,
 )
@@ -72,9 +72,9 @@ def register_grok_skills_parser(cli_subparser):  ###############################
         nargs="?",
         metavar="FOLDER",
         type=Path,
-        default=get_grok_home() / "skills",
+        default=None,
         help="destination folder; default: $GROK_HOME/skills/ or "
-        "~/.grok/skills/",
+        "~/.grok/skills/; required with --surface grok-window",
     )
 
     kamilog.add_verbose_arguments(skills_parser)
@@ -85,12 +85,20 @@ def register_grok_skills_parser(cli_subparser):  ###############################
         logger.enter("{} grok skills".format(PACKAGE_NAME))
         check_corpus_setup_for_cli()
 
-        select_grok_platform(args.surface or ())
+        try:
+            folder = resolve_grok_folder(
+                args.folder,
+                args.surface or (),
+                get_grok_home() / "skills",
+            )
+        except ValueError as err:
+            logger.critical(str(err))
+            raise SystemExit(1) from err
         render_profile = resolve_render_profile(
             args,
             default_show_comment=False,
         )
-        export_skills_as_folders(args.folder, render_profile=render_profile)
-        logger.done("export grok skills as folders\t" + str(args.folder))
+        export_skills_as_folders(folder, render_profile=render_profile)
+        logger.done("export grok skills as folders\t" + str(folder))
 
     skills_parser.set_defaults(func=_skills_main)

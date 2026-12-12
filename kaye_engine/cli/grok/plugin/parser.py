@@ -15,7 +15,10 @@ from kaye_engine.cli.grok import (
     LOGGER_GROK_NAME,
     get_grok_home,
 )
-from kaye_engine.cli.grok.window_platform import select_grok_platform
+from kaye_engine.cli.grok.window_platform import (
+    resolve_grok_folder,
+    select_grok_platform,
+)
 from kaye_engine.cli.plugin_platform.consumers import (
     check_setup_for_plugin_cli,
 )
@@ -86,9 +89,9 @@ def register_grok_plugin_parser(cli_subparser):  ###############################
         nargs="?",
         metavar="FOLDER",
         type=Path,
-        default=get_grok_home() / "plugins",
+        default=None,
         help="destination folder; default: $GROK_HOME/plugins/ or "
-        "~/.grok/plugins/",
+        "~/.grok/plugins/; required with --surface grok-window",
     )
 
     plugin_parser.add_argument(
@@ -117,8 +120,13 @@ def register_grok_plugin_parser(cli_subparser):  ###############################
         )
 
         try:
-            export_grok_plugins_as_folders(
+            folder = resolve_grok_folder(
                 args.folder,
+                args.surface or (),
+                get_grok_home() / "plugins",
+            )
+            export_grok_plugins_as_folders(
+                folder,
                 render_profile=render_profile,
                 consumer_name=consumer_name,
                 platform=select_grok_platform(args.surface or ()),
@@ -126,6 +134,6 @@ def register_grok_plugin_parser(cli_subparser):  ###############################
         except ValueError as err:
             logger.critical(str(err))
             raise SystemExit(1) from err
-        logger.done("export grok plugin as folder\t" + str(args.folder))
+        logger.done("export grok plugin as folder\t" + str(folder))
 
     plugin_parser.set_defaults(func=_plugin_main)

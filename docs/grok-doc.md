@@ -12,7 +12,7 @@ Export your corpus to Grok as plugins, a marketplace, Agent Skills, or a global 
 | Print the global prompt for `~/.grok/AGENTS.md` (Chat; `-c` adds Coder) | `grok user-system-prompt` |
 | Set up Grok in one command | `grok build` |
 
-`plugin` and `marketplace` also take `--surface grok-window`, which writes the Agents Window manifests; give `plugin` a `FOLDER` then, since its default is the terminal's plugin folder.
+`plugin`, `marketplace` and `skills` also take `--surface grok-window`, which writes the Agents Window's files; `plugin` and `skills` then require a `FOLDER`, since their default is the terminal's.
 
 `grok build` joins the exporters and the placing step: it writes the prompt and enabled plugins into `GROK_FOLDER` (default `~/.grok`, or `$GROK_HOME` when set). A rerun reports no change.
 

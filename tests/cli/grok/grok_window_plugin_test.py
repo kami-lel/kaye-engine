@@ -6,9 +6,13 @@ test: ``grok plugin --surface grok-window`` -- the Agents Window
 """
 
 import json
+from argparse import ArgumentParser
+from unittest.mock import patch
 
 import kamilog
 import pytest
+from kaye_engine.cli.grok.main import register_cli_grok_parser
+from kaye_engine.cli.grok.plugin import parser as plugin_parser
 from kaye_engine.cli.grok.plugin.export import export_grok_plugins_as_folders
 from kaye_engine.cli.grok.plugin.manifest import GrokWindowPluginManifest
 from kaye_engine.cli.grok.window_platform import (
@@ -70,3 +74,20 @@ class TestWindowContent:
         assert _read(manifest)["version"] == "2.2.0"
         assert not (tmp_path / "pkg-two" / ".grok-plugin").exists()
 
+
+    def test_window_without_folder_writes_nothing(
+        _, two_consumers, monkeypatch, tmp_path  # noqa: F811
+    ):
+        monkeypatch.setenv("GROK_HOME", str(tmp_path))
+        root = ArgumentParser()
+        register_cli_grok_parser(root.add_subparsers())
+        args = root.parse_args(["grok", "plugin", "-u", "grok-window"])
+
+        with patch.object(
+            plugin_parser, "check_setup_for_plugin_cli"
+        ), patch.object(plugin_parser, "get_default_consumer"), pytest.raises(
+            SystemExit
+        ):
+            args.func(args)
+
+        assert not list(tmp_path.iterdir())

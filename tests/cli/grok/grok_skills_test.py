@@ -25,12 +25,15 @@ class TestStructure:
         for argv in (["grok", "skills"], ["k", "s"]):
             assert callable(_root().parse_args(argv).func)
 
-    def test_default_folder_honors_grok_home(_, monkeypatch, tmp_path):
+    def test_default_folder_honors_grok_home(
+        _, two_consumers, monkeypatch, tmp_path  # noqa: F811
+    ):
         monkeypatch.setenv("GROK_HOME", str(tmp_path))
-
         args = _root().parse_args(["grok", "skills"])
 
-        assert args.folder == tmp_path / "skills"
+        args.func(args)
+
+        assert (tmp_path / "skills" / "one-skill" / "SKILL.md").is_file()
 
 
 class TestContent:
@@ -53,5 +56,16 @@ class TestContent:
             ["grok", "skills", str(tmp_path), "-u", "codex"]
         )
 
-        with pytest.raises(ValueError):
+        with pytest.raises(SystemExit):
             args.func(args)
+
+    def test_window_without_folder_writes_nothing(
+        _, two_consumers, monkeypatch, tmp_path  # noqa: F811
+    ):
+        monkeypatch.setenv("GROK_HOME", str(tmp_path))
+        args = _root().parse_args(["grok", "skills", "-u", "grok-window"])
+
+        with pytest.raises(SystemExit):
+            args.func(args)
+
+        assert not list(tmp_path.iterdir())
