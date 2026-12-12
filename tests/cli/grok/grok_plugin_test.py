@@ -10,6 +10,7 @@ from argparse import ArgumentParser
 from unittest.mock import patch
 
 import pytest
+from kaye_engine.cli.grok import get_grok_home
 from kaye_engine.cli.grok.main import register_cli_grok_parser
 from kaye_engine.cli.grok.plugin import parser as plugin_parser
 from kaye_engine.cli.grok.plugin.export import export_grok_plugins_as_folders
@@ -73,20 +74,15 @@ class TestStructure:
         for argv in (["grok", "plugin"], ["k", "p"]):
             assert callable(root.parse_args(argv).func)
 
-    def test_default_folder_is_grok_home_plugins(_, monkeypatch, tmp_path):
+    def test_grok_home_env_wins(_, monkeypatch, tmp_path):
         monkeypatch.setenv("GROK_HOME", str(tmp_path))
 
-        assert plugin_parser._get_default_grok_plugins_folder() == (
-            tmp_path / "plugins"
-        )
+        assert get_grok_home() == tmp_path
 
-    def test_default_folder_is_home_grok_plugins_unset(_, monkeypatch):
+    def test_grok_home_defaults_to_home_grok(_, monkeypatch):
         monkeypatch.delenv("GROK_HOME", raising=False)
 
-        assert plugin_parser._get_default_grok_plugins_folder().parts[-2:] == (
-            ".grok",
-            "plugins",
-        )
+        assert get_grok_home().name == ".grok"
 
 
 class TestHeader:

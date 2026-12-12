@@ -7,6 +7,10 @@ from kaye_engine.cli.grok.marketplace.parser import (
     register_grok_marketplace_parser,
 )
 from kaye_engine.cli.grok.plugin.parser import register_grok_plugin_parser
+from kaye_engine.cli.grok.skills.parser import register_grok_skills_parser
+from kaye_engine.cli.grok.user_prompt.parser import (
+    register_grok_user_prompt_parser,
+)
 
 
 def register_cli_grok_parser(  #################################################
@@ -31,3 +35,5 @@ def register_cli_grok_parser(  #################################################
 
     register_grok_plugin_parser(grok_subparser)
     register_grok_marketplace_parser(grok_subparser)
+    register_grok_skills_parser(grok_subparser)
+    register_grok_user_prompt_parser(grok_subparser)

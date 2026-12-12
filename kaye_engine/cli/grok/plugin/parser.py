@@ -1,6 +1,5 @@
 """export each consumer's exportables as its own Grok plugin"""
 
-import os
 from argparse import RawDescriptionHelpFormatter
 from pathlib import Path
 
@@ -11,7 +10,11 @@ from kaye_engine.cli.dry_run import (
     apply_dry_run_arg,
     build_dry_run_parent_parser,
 )
-from kaye_engine.cli.grok import GROK_DOC_DESCRIPTION, LOGGER_GROK_NAME
+from kaye_engine.cli.grok import (
+    GROK_DOC_DESCRIPTION,
+    LOGGER_GROK_NAME,
+    get_grok_home,
+)
 from kaye_engine.cli.grok.window_platform import select_grok_platform
 from kaye_engine.cli.plugin_platform.consumers import (
     check_setup_for_plugin_cli,
@@ -32,17 +35,6 @@ from .export import export_grok_plugins_as_folders
 logger = kamilog.getLogger(LOGGER_GROK_NAME)
 
 # constants  ===================================================================
-
-
-def _get_default_grok_plugins_folder():
-    """
-    :return: ``$GROK_HOME/plugins``, or ``~/.grok/plugins`` when unset
-    :rtype: Path
-    """
-    grok_home = os.environ.get("GROK_HOME")
-    if grok_home:
-        return Path(grok_home) / "plugins"
-    return Path.home() / ".grok" / "plugins"
 
 
 _DESCRIPTION = (
@@ -94,7 +86,7 @@ def register_grok_plugin_parser(cli_subparser):  ###############################
         nargs="?",
         metavar="FOLDER",
         type=Path,
-        default=_get_default_grok_plugins_folder(),
+        default=get_grok_home() / "plugins",
         help="destination folder; default: $GROK_HOME/plugins/ or "
         "~/.grok/plugins/",
     )
