@@ -1,8 +1,8 @@
 """
 tests/cli/github_marketplace_test.py
 
-test: ``build-github-marketplace OUTPUT`` -- one repo root serving Claude
-and Codex, named ``REPO-marketplace``, writing only its owned paths
+test: ``build-github-marketplace OUTPUT`` -- one repo root serving Claude,
+Codex and Grok, named ``REPO-marketplace``, writing only its owned paths
 """
 
 import json
@@ -125,3 +125,21 @@ class TestContent:
         assert (one / "claude/pkg-one/.claude-plugin/plugin.json").is_file()
         assert (one / "codex/pkg-one/.codex-plugin/plugin.json").is_file()
         assert (one / "codex/pkg-two/skills/app-skill/SKILL.md").is_file()
+
+    def test_grok_halves_list_every_consumer_in_own_folder(_, tmp_path):
+        _run(["build-github-marketplace", str(tmp_path)])
+
+        grok = _read(tmp_path / ".grok-plugin" / "marketplace.json")
+        window = _read(tmp_path / ".cursor-plugin" / "marketplace.json")
+        assert [p["source"] for p in grok["plugins"]] == [
+            "./plugins/grok/pkg-one",
+            "./plugins/grok/pkg-two",
+        ]
+        assert [p["source"] for p in window["plugins"]] == [
+            "plugins/grok-window/pkg-one",
+            "plugins/grok-window/pkg-two",
+        ]
+        one = tmp_path / "plugins"
+        assert (one / "grok/pkg-one/.grok-plugin/plugin.json").is_file()
+        window_json = one / "grok-window/pkg-two/.cursor-plugin/plugin.json"
+        assert window_json.is_file()
