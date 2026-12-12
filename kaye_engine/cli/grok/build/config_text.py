@@ -185,6 +185,22 @@ def _append_names(text, names, eol, open_at, scan):
     return head + new + tail
 
 
+def _disabled_names(text, r_start, r_end):
+    """
+    :return: the names in the table's ``disabled`` array, empty when the
+            key is absent; ``None`` when the array is not a flat string array
+    :rtype: list[str] or None
+    """
+    off = _DISABLED.search(text, r_start, r_end)
+    if off is None:
+        return []
+    off_at = off.end()
+    scan = _scan_array(text, off_at, r_end)
+    if text[off_at:off_at + 1] != "[" or scan is None:
+        return None
+    return scan[0]
+
+
 def _edit_section(bom, text, eol, names, head):
     """
     :return: the result for a file whose ``[plugins]`` table is ``head``
@@ -194,26 +210,22 @@ def _edit_section(bom, text, eol, names, head):
     if _ENABLED_DOTTED.search(text, r_start, r_end):
         return _manual(bom + text, names)
 
+    off_names = _disabled_names(text, r_start, r_end)
+    if off_names is None:
+        return _manual(bom + text, names)
+
     enabled = _ENABLED.search(text, r_start, r_end)
     if enabled is None:
-        pos = r_start
-        out = text[:pos] + eol + _enabled_line(names) + text[pos:]
-        return ConfigResult(bom + out, "edit", names, [], [])
+        todo = [n for n in names if n not in off_names]
+        warned = [n for n in names if n in off_names]
+        out = text[:r_start] + eol + _enabled_line(todo) + text[r_start:]
+        return ConfigResult(bom + out, "edit", todo, warned, [])
 
     on_at = enabled.end()
     on_scan = _scan_array(text, on_at, r_end)
     if text[on_at:on_at + 1] != "[" or on_scan is None:
         return _manual(bom + text, names)
     on_names = on_scan[0]
-
-    off_names = []
-    off = _DISABLED.search(text, r_start, r_end)
-    if off is not None:
-        off_at = off.end()
-        off_scan = _scan_array(text, off_at, r_end)
-        if text[off_at:off_at + 1] != "[" or off_scan is None:
-            return _manual(bom + text, names)
-        off_names = off_scan[0]
 
     missing = [n for n in names if n not in on_names]
     warned = [n for n in missing if n in off_names]

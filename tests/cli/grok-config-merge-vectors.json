@@ -359,6 +359,24 @@
         "enabled = []"
       ],
       "expected_final_eol": true
+    },
+    {
+      "name": "table with only disabled gets enabled without the disabled name",
+      "input_lines": [
+        "[plugins]",
+        "disabled = [\"p2\"]"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "warned": ["p2"],
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\"]",
+        "disabled = [\"p2\"]"
+      ],
+      "expected_final_eol": true
     }
   ]
 }
