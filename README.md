@@ -14,8 +14,9 @@ Kaye Engine parses a plain Markdown file, as the structured single source of tru
 - 🪽 Hermes export: write a Hermes home directory in one command: a root `SOUL.md`, one `SOUL.md` per profile, and every exportable as an Agent Skill, for the default profile and each named one
 - 🧩 Agent Skills export: write every exportable, or just the ones you name, as Agent Skill folders or `.zip`s
 - 🤖 Codex export: write every exportable to OpenAI Codex as a plugin per consumer, a marketplace, Agent Skills in `~/.agents/skills`, or a global prompt for `~/.codex/AGENTS.md`
+- 🌌 Grok export: write every exportable to xAI Grok as a plugin per consumer, a marketplace, Agent Skills in `~/.grok/skills`, or a global prompt for `~/.grok/AGENTS.md`; `grok build` places it all in one command, for the terminal and, opt-in, the Agents Window
 - 📤 GitHub Release build: write every release asset with `build-github-release-assets OUTPUT`: a plugin `.zip` per consumer, one-click VS Code installers for Windows and Linux, and the system prompt as 2 `.md` files
-- 🏪 GitHub Marketplace build: write one marketplace repo root with `build-github-marketplace OUTPUT`, which both Claude and Codex add by URL
+- 🏪 GitHub Marketplace build: write one marketplace repo root with `build-github-marketplace OUTPUT`, which Claude, Codex and Grok add by URL
 - 🔄 Open WebUI sync: push every exportable into a running Open WebUI server as an Agent Skill, creating, updating, and (optionally) pruning to match
 - 🔌 pluggable mechanism: any number of consumer packages share one process, each registering its identity (`register_consumer(...)`), its corpus, abbreviations, and blueprints, and exporting as its own plugin under one marketplace named after the repo
 
@@ -143,6 +144,7 @@ The command references for the exporters are at
 `build-github-release-assets`),
 [`docs/codex-doc.md`](docs/codex-doc.md) (which also covers
 `build-github-marketplace`),
+[`docs/grok-doc.md`](docs/grok-doc.md) (which also covers `grok build`),
 [`docs/continue-doc.md`](docs/continue-doc.md),
 [`docs/hermes-doc.md`](docs/hermes-doc.md) and
 [`docs/open-webui-doc.md`](docs/open-webui-doc.md).
@@ -187,6 +189,14 @@ with Claude.
 
 Q.v. [Support for OpenAI Codex documentation](docs/codex-doc.md)
 
+### Using Kaye Engine with Grok
+
+Set up the terminal `grok` with `kaye-engine grok build`, which places the
+global prompt and enabled plugins into `~/.grok`; add `--agents-window` to
+place the Agents Window plugins too, since that also touches `~/.cursor`.
+
+Q.v. [Support for xAI Grok documentation](docs/grok-doc.md)
+
 
 
 
@@ -218,5 +228,5 @@ Install a working copy with `pip install -e ".[dev]"` and run `pytest` scoped to
 
 1. Learn how it fits together: the [Prompt documentation](docs/prompt-doc.md) covers blueprints and the registry, and the [Corpus documentation](docs/corpus-doc.md) the Markdown format
 2. Follow a feature outward: [sidecars, affordances and variants](docs/sidecar-doc.md), [dynamic nodes](docs/dynamic-content-doc.md), [abbreviations](docs/abbrs-doc.md), [render profiles](docs/render-profile-doc.md), and the [exportable registry](docs/exportable-registry-doc.md) behind every exporter
-3. Check how a change reaches users: the [Claude](docs/claude-doc.md), [Codex](docs/codex-doc.md), [Continue](docs/continue-doc.md), [Hermes](docs/hermes-doc.md), and [Open WebUI](docs/open-webui-doc.md) exporters each have a document, and the [Installer Algorithm](docs/installer-algorithm-doc.md) is the one spec every VS Code installer follows
+3. Check how a change reaches users: the [Claude](docs/claude-doc.md), [Codex](docs/codex-doc.md), [Grok](docs/grok-doc.md), [Continue](docs/continue-doc.md), [Hermes](docs/hermes-doc.md), and [Open WebUI](docs/open-webui-doc.md) exporters each have a document, and the [Installer Algorithm](docs/installer-algorithm-doc.md) is the one spec every VS Code installer follows
 4. Build on the engine instead of changing it: the [Consumer documentation](docs/consumer-doc.md) shows how to create a package of your own, or layer one on [kaye-library](https://github.com/kami-lel/kaye-library)
