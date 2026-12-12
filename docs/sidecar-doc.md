@@ -208,7 +208,7 @@ Name the sidecars in a render profile's `conditional_sidecars`, a plain collecti
 render_prompt(bp, profile=RenderProfile(conditional_sidecars=("avoid",)))
 ```
 
-There is no fixed set of conditional names: any `{name}` heading can be requested this way, reserved descriptor names included. The profile field, its merging, and its CLI flag are in [`render-profile-doc.md`](render-profile-doc.md#conditional-sidecars). The `{[Claude:...]}` sidecars, and the Claude export surfaces that include them, are in [`claude-doc.md`](claude-doc.md).
+There is no fixed set of conditional names: any `{name}` heading can be requested this way, reserved descriptor names included. The profile field, its merging, and its CLI flag are in [`render-profile-doc.md`](render-profile-doc.md#conditional-sidecars). The `{[Claude:...]}` sidecars, and the Claude export surfaces that include them, are in [`claude-doc.md`](claude-doc.md). The `Grok:` variants and the `[for Grok]` and `[for Grok Window]` identity markers are in [`grok-doc.md`](grok-doc.md#surface).
 
 
 
