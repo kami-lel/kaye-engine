@@ -1,0 +1,382 @@
+{
+  "comment": [
+    "golden vectors for the config.toml text edit in",
+    "docs/installer-algorithm-doc.md (Grok Build, Config Edit): every",
+    "implementer must turn input into expected, byte for byte, with PLUGINS",
+    "p1 p2 unless a case names its own plugins, lines are joined with eol;",
+    "final_eol: text ends with eol; bom: the file starts with a UTF-8 BOM;",
+    "null input: no config.toml at all; outcome: edit, unchanged, or manual",
+    "(manual: text returned as it was, lines to add by hand); warned: names",
+    "left off because disabled holds them"
+  ],
+  "plugins": ["p1", "p2"],
+  "cases": [
+    {
+      "name": "absent file starts a fresh plugins table",
+      "input_lines": null,
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "blank file is treated as absent",
+      "input_lines": [],
+      "eol": "\n",
+      "final_eol": false,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "no plugins table appends one after the rest",
+      "input_lines": [
+        "model = \"grok-x\"",
+        "",
+        "[ui]",
+        "theme = \"dark\""
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "model = \"grok-x\"",
+        "",
+        "[ui]",
+        "theme = \"dark\"",
+        "",
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "missing final newline gets one before the table",
+      "input_lines": [
+        "[ui]",
+        "theme = \"dark\""
+      ],
+      "eol": "\n",
+      "final_eol": false,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[ui]",
+        "theme = \"dark\"",
+        "",
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "table without enabled gets the key under its header",
+      "input_lines": [
+        "[plugins]",
+        "# keep",
+        "other = 1"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]",
+        "# keep",
+        "other = 1"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "empty array takes every name",
+      "input_lines": [
+        "[plugins]",
+        "enabled = []"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "one name present, the other appended",
+      "input_lines": [
+        "[plugins]",
+        "enabled = [\"p1\"]"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "every name present is unchanged",
+      "input_lines": [
+        "[plugins]",
+        "enabled = [\"p2\", \"p1\"]"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "unchanged",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p2\", \"p1\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "disabled name is left off and warned",
+      "input_lines": [
+        "[plugins]",
+        "enabled = []",
+        "disabled = [\"p2\"]"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "warned": ["p2"],
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\"]",
+        "disabled = [\"p2\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "multi-line array keeps its trailing comma",
+      "input_lines": [
+        "[plugins]",
+        "enabled = [",
+        "  \"p1\",",
+        "]"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [",
+        "  \"p1\",",
+        "  \"p2\",",
+        "]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "multi-line array without trailing comma gets one",
+      "input_lines": [
+        "[plugins]",
+        "enabled = [",
+        "  \"p1\"",
+        "]"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [",
+        "  \"p1\",",
+        "  \"p2\",",
+        "]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "comments on the header and array survive",
+      "input_lines": [
+        "# top",
+        "[plugins] # the list",
+        "enabled = [\"p1\"] # on",
+        "[ui]"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "# top",
+        "[plugins] # the list",
+        "enabled = [\"p1\", \"p2\"] # on",
+        "[ui]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "CRLF file keeps its line endings",
+      "input_lines": [
+        "[plugins]",
+        "enabled = []"
+      ],
+      "eol": "\r\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "CRLF table without enabled keeps its line endings",
+      "input_lines": [
+        "[plugins]",
+        "x = 1"
+      ],
+      "eol": "\r\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]",
+        "x = 1"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "BOM is kept",
+      "input_lines": [
+        "[plugins]",
+        "enabled = []"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": true,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "last line without newline stays without one",
+      "input_lines": [
+        "[plugins]",
+        "enabled = []"
+      ],
+      "eol": "\n",
+      "final_eol": false,
+      "bom": false,
+      "outcome": "edit",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\", \"p2\"]"
+      ],
+      "expected_final_eol": false
+    },
+    {
+      "name": "inline table is left for hand edit",
+      "input_lines": [
+        "plugins = { enabled = [] }"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "manual",
+      "expected_lines": [
+        "plugins = { enabled = [] }"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "dotted enabled key is left for hand edit",
+      "input_lines": [
+        "[plugins]",
+        "enabled.p1 = true"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "manual",
+      "expected_lines": [
+        "[plugins]",
+        "enabled.p1 = true"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "non-string array is left for hand edit",
+      "input_lines": [
+        "[plugins]",
+        "enabled = [1]"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "manual",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [1]"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "second plugins table is left for hand edit",
+      "input_lines": [
+        "[plugins]",
+        "enabled = []",
+        "",
+        "[plugins]",
+        "enabled = []"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "manual",
+      "expected_lines": [
+        "[plugins]",
+        "enabled = []",
+        "",
+        "[plugins]",
+        "enabled = []"
+      ],
+      "expected_final_eol": true
+    },
+    {
+      "name": "table with only disabled gets enabled without the disabled name",
+      "input_lines": [
+        "[plugins]",
+        "disabled = [\"p2\"]"
+      ],
+      "eol": "\n",
+      "final_eol": true,
+      "bom": false,
+      "outcome": "edit",
+      "warned": ["p2"],
+      "expected_lines": [
+        "[plugins]",
+        "enabled = [\"p1\"]",
+        "disabled = [\"p2\"]"
+      ],
+      "expected_final_eol": true
+    }
+  ]
+}
