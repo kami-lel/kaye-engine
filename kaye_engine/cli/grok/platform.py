@@ -25,10 +25,11 @@ class GrokPlatform(PluginPlatform):  ###########################################
     name = "grok"
     default_surface = ("grok",)
     logger_name = LOGGER_GROK_NAME
+    manifest_class = GrokPluginManifest
 
     def write_plugin_manifest(self, plugin_root, consumer, meta):
         plugin_name = consumer.canonical_name
-        GrokPluginManifest(
+        self.manifest_class(
             name=plugin_name,
             version=consumer.version,
             description=meta.summary,

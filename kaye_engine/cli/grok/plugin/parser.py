@@ -12,6 +12,8 @@ from kaye_engine.cli.dry_run import (
     build_dry_run_parent_parser,
 )
 from kaye_engine.cli.grok import GROK_DOC_DESCRIPTION, LOGGER_GROK_NAME
+from kaye_engine.cli.grok.platform import GROK_PLATFORM
+from kaye_engine.cli.grok.window_platform import GROK_WINDOW_PLATFORM
 from kaye_engine.cli.plugin_platform.consumers import (
     check_setup_for_plugin_cli,
 )
@@ -31,6 +33,26 @@ from .export import export_grok_plugins_as_folders
 logger = kamilog.getLogger(LOGGER_GROK_NAME)
 
 # constants  ===================================================================
+
+
+def _select_grok_platform(surface_names):
+    """
+    :param surface_names: the ``--surface`` names chosen
+    :type surface_names: Iterable[str]
+    :return: the platform those surfaces write for
+    :rtype: PluginPlatform
+    :raises ValueError: when the surfaces are neither ``grok`` nor
+            ``grok-window``
+    """
+    names = tuple(surface_names)
+    if names == ("grok",):
+        return GROK_PLATFORM
+    if names == ("grok-window",):
+        return GROK_WINDOW_PLATFORM
+    raise ValueError(
+        "grok plugin takes --surface grok or grok-window, not: "
+        + ", ".join(names)
+    )
 
 
 def _get_default_grok_plugins_folder():
@@ -128,6 +150,7 @@ def register_grok_plugin_parser(cli_subparser):  ###############################
                 args.folder,
                 render_profile=render_profile,
                 consumer_name=consumer_name,
+                platform=_select_grok_platform(args.surface or ()),
             )
         except ValueError as err:
             logger.critical(str(err))

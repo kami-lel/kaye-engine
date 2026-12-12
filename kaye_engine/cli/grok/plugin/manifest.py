@@ -9,7 +9,7 @@ from pathlib import Path
 
 from kaye_engine.cli.plugin_platform.json_file import write_json_file
 
-__all__ = ("GrokPluginManifest",)
+__all__ = ("GrokPluginManifest", "GrokWindowPluginManifest")
 
 
 @dataclass
@@ -76,3 +76,13 @@ class GrokPluginManifest:
         manifest_path = Path(plugin_root) / self.GROK_DIR / self.ROOT_FILE
         write_json_file(logger, manifest_path, self.manifest_dict())
         return manifest_path
+
+
+@dataclass
+class GrokWindowPluginManifest(GrokPluginManifest):
+    """
+    metadata of one Agents Window plugin, written as
+    ``.cursor-plugin/plugin.json``; the same fields as the terminal one
+    """
+
+    GROK_DIR = ".cursor-plugin"

@@ -9,7 +9,11 @@ from kaye_engine.cli.plugin_platform import export as platform_export
 
 
 def export_grok_plugins_as_folders(
-    parent_folder, *, render_profile=None, consumer_name=None
+    parent_folder,
+    *,
+    render_profile=None,
+    consumer_name=None,
+    platform=GROK_PLATFORM,
 ):
     """
     export every consumer holding an exportable as its own Grok plugin
@@ -26,10 +30,13 @@ def export_grok_plugins_as_folders(
     :type consumer_name: str, optional
     :return: path of each created plugin directory
     :rtype: list[Path]
+    :param platform: the Grok platform to write for; the terminal one
+            when omitted
+    :type platform: GrokPlatform, optional
     :raises ValueError: when ``consumer_name`` matches no plugin consumer
     """
     return platform_export.export_plugins_as_folders(
-        GROK_PLATFORM,
+        platform,
         parent_folder,
         render_profile=render_profile,
         consumer_name=consumer_name,
