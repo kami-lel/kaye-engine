@@ -3,6 +3,7 @@
 from argparse import RawDescriptionHelpFormatter
 
 from kaye_engine.cli.grok import GROK_DOC_DESCRIPTION
+from kaye_engine.cli.grok.plugin.parser import register_grok_plugin_parser
 
 
 def register_cli_grok_parser(  #################################################
@@ -21,4 +22,8 @@ def register_cli_grok_parser(  #################################################
 
     grok_parser.set_defaults(func=_grok_parser_main)
 
-    grok_parser.add_subparsers(description="export to Grok in various ways:")
+    grok_subparser = grok_parser.add_subparsers(
+        description="export to Grok in various ways:"
+    )
+
+    register_grok_plugin_parser(grok_subparser)
