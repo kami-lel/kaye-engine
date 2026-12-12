@@ -37,8 +37,8 @@ Three things are therefore absent by design — a corpus file, an
 `abbrs.json`, and any `register_blueprint()` call. Absence is the contract,
 not a gap to fill.
 
-The engine does ship one registered set of its own: the 6 built-in render
-profiles (`claude`, `claude-vsc`, `continue`, `hermes`, `comfy`, `codex`) and the affordance variants they name, registered into
+The engine does ship one registered set of its own: the 8 built-in render
+profiles (`claude`, `claude-vsc`, `continue`, `hermes`, `comfy`, `codex`, `grok`, `grok-window`) and the affordance variants they name, registered into
 `render_profile_registry` and `variant_registry` when `kaye_engine.prompt`
 is imported. They describe platform targets, not corpus content.
 
@@ -85,6 +85,7 @@ no fallback; a `glossary-*` group takes its glossary's consumer:
 | `set_repo_version` | entry-point | the repo's own version string, the version segment of every release asset name |
 | `setup_claude_cli` | entry-point | |
 | `setup_codex_cli` | entry-point | |
+| `setup_grok_cli` | entry-point | |
 | `setup_hermes_cli` | entry-point | |
 
 ## Domain Model
@@ -290,7 +291,7 @@ version)` before registering any exportable; the kebab `canonical_name` is
 its plugin name and its installed distribution name, whose metadata fills
 the manifest. A console command's setup names one entry consumer
 (`set_entry_consumer`), which owns the process-wide CLI identity, and calls
-`setup_claude_cli(...)`/`setup_codex_cli(...)`/`setup_hermes_cli(...)`,
+`setup_claude_cli(...)`/`setup_codex_cli(...)`/`setup_grok_cli(...)`/`setup_hermes_cli(...)`,
 whose Chat, Coder, and soul names are optional. The marketplace is named
 after the repo (`set_repo_name`) and lists one plugin per consumer holding
 an exportable (`get_plugin_consumers()`). A consumer console script builds
@@ -351,7 +352,7 @@ kaye_engine/
 ├── deed.py            fixed-wording file/dir action lines
 ├── exportable/        Exportable base, exportable_registry, image-prompt subset
 ├── skill/             agent-neutral Skill document, folder/.zip writers
-└── cli/               one leaf per subcommand (blueprint/, claude/, codex/,
+└── cli/               one leaf per subcommand (blueprint/, claude/, codex/, grok/,
                        skill/, continue_ai/, hermes/, open_webui/,
                        github_release/, github_marketplace/, ~)
                        plus shared helpers: list_view.py, file_write.py,
@@ -373,9 +374,11 @@ surface, logger), and the template exporters in
 `cli/plugin_platform/export.py` run the shared steps (pick consumers, read
 package metadata, write manifest, export skills, list entries, write the
 marketplace). `ClaudePlatform` (`cli/claude/platform.py`) and
-`CodexPlatform` (`cli/codex/platform.py`) are the 2 platforms; the
-`claude` and `codex` exporters are thin wrappers over the templates, and
-`build-github-marketplace` runs both into one repo root.
+`CodexPlatform` (`cli/codex/platform.py`), `GrokPlatform`
+(`cli/grok/platform.py`) and `GrokWindowPlatform`
+(`cli/grok/window_platform.py`) are the 4 platforms; the `claude`, `codex`
+and `grok` exporters are thin wrappers over the templates, and
+`build-github-marketplace` runs all 4 into one repo root.
 
 `build-github-release-assets OUTPUT` writes every release asset in one run:
 a Desktop plugin zip per plugin consumer, the Windows and Linux VS Code
@@ -391,6 +394,9 @@ into `~/.claude/` by one algorithm, specified in [Installer
 Algorithm](docs/installer-algorithm-doc.md#claude-vs-code-plugin):
 `generate_vs_code_payload` (stage 1, `vs_code/payload.py`) knows nothing of
 `~/.claude`; `place_vs_code_payload` (stage 2, `place.py`) places it.
+The Grok target places into `~/.grok` (`$GROK_HOME`), and into `~/.cursor`
+only with `--agents-window`; it shares the placing helpers in `cli/placing.py`
+and is specified in the same document.
 `settings.json` is edited as text (`settings_text.py`), never re-serialized;
 `install.sh` embeds that module verbatim, the PowerShell script ports it.
 `export_vs_code_extension` renders stage 1 into a temp folder, always live
