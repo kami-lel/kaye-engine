@@ -2,6 +2,9 @@
 
 Export your corpus to Grok as plugins, a marketplace, Agent Skills, or a global prompt with `kaye-engine grok` (alias `k`). Every non-internal exportable is rendered for the `grok` [surface](#surface), and for the `grok-window` surface where it applies.
 
+> [!WARNING]
+> Grok support is not yet thoroughly tested in the real Grok clients: some steps may not work as described.
+
 ## Choose a Subcommand
 
 | Goal | Command |

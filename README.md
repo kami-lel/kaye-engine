@@ -191,6 +191,9 @@ Q.v. [Support for OpenAI Codex documentation](docs/codex-doc.md)
 
 ### Using Kaye Engine with Grok
 
+> [!WARNING]
+> Grok support is not yet thoroughly tested in the real Grok clients: some steps may not work as described.
+
 Set up the terminal `grok` with `kaye-engine grok build`, which places the
 global prompt and enabled plugins into `~/.grok`; add `--agents-window` to
 place the Agents Window plugins too, since that also touches `~/.cursor`.
