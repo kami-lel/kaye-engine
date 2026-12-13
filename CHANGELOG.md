@@ -27,6 +27,15 @@ manually add chat & coder, instead by data structure
 
 ### Added
 
+- xAI Grok support: `grok` & `grok-window` (Agents Window) surfaces, `Grok:` affordance variants, `image-generation` affordance
+- `grok` command group, alias `k`: `plugin`, `marketplace`, `skills`, `user-system-prompt`, `build`; consumers call `setup_grok_cli`; [docs](docs/grok-doc.md)
+- `grok build`: global prompt & enabled plugins into `~/.grok`, `--agents-window` also into `~/.cursor`
+- `build-github-marketplace`: also writes `.grok-plugin/`, `.cursor-plugin/`, `plugins/grok/`, `plugins/grok-window/`; publish scripts must copy the new folders
+- `build-github-release-assets`: 6 Grok files (Windows & Linux installers, 4 prompt files)
+
+> [!WARNING]
+> Grok support is not yet thoroughly tested in the real Grok clients: some steps may not work as described
+
 ### Changed
 
 ### Deprecated
