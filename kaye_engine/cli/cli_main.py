@@ -25,6 +25,7 @@ from kaye_engine.cli.github_release.parser import (
     register_github_release_parser,
 )
 from kaye_engine.cli.glossary_parser import register_glossary_parser
+from kaye_engine.cli.grok.main import register_cli_grok_parser
 from kaye_engine.cli.hermes.parser import register_hermes_parser
 from kaye_engine.cli.list_affordance_parser import (
     register_list_affordance_parser,
@@ -71,7 +72,7 @@ def _get_version_text(package_name):
 def register_cli_subcommands(cli_subparser):
     """
     register every engine-owned subcommand (``blueprint``, ``claude``,
-    ``codex``, ``continue``, ``hermes``, the dynamic-node command, the
+    ``codex``, ``grok``, ``continue``, ``hermes``, the dynamic-node command, the
     dynamic-substitution command, the exportable command, the
     export-json command, ``affordance``, ``variant``,
     ``render-profile``, ``glossary``, ``skill``, the
@@ -88,6 +89,7 @@ def register_cli_subcommands(cli_subparser):
     register_cli_blueprint_parser(cli_subparser)
     register_cli_claude_parser(cli_subparser)
     register_cli_codex_parser(cli_subparser)
+    register_cli_grok_parser(cli_subparser)
     register_continue_parser(cli_subparser)
     register_hermes_parser(cli_subparser)
     register_dynamic_node_parser(cli_subparser)

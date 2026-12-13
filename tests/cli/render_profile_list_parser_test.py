@@ -269,7 +269,7 @@ class TestEmptyRegistry:
 
 class TestBuiltIns:
 
-    def test_names_only_lists_the_six_built_ins(_, capsys):
+    def test_names_only_lists_the_eight_built_ins(_, capsys):
         _run(["rp", "-N"])
 
         assert capsys.readouterr().out.splitlines() == [
@@ -278,6 +278,8 @@ class TestBuiltIns:
             "codex",
             "comfy",
             "continue",
+            "grok",
+            "grok-window",
             "hermes",
         ]
 
@@ -292,6 +294,8 @@ class TestBuiltIns:
             "codex\tOpenAI Codex: CLI, IDE extension, app\n"
             "comfy\tComfy Org ComfyUI image prompts\n"
             "continue\tContinue.dev rules\n"
+            "grok\txAI Grok terminal: grok\n"
+            "grok-window\txAI Grok Agents Window\n"
             "hermes\tHermes Agents\n"
         )
 
@@ -300,14 +304,14 @@ class TestBuiltIns:
         heading, *rows = capsys.readouterr().out.splitlines()
 
         assert heading == _HEADING
-        assert len(rows) == 6
+        assert len(rows) == 8
         assert all(row.count("\t") == 3 for row in rows)
 
     def test_long_card_of_every_built_in_prints(_, capsys):
         _run(["rp", "-l"])
         out = capsys.readouterr().out
 
-        assert out.count("  sparseness  ") == 6
+        assert out.count("  sparseness  ") == 8
 
 
 class TestDescriptionColumn:

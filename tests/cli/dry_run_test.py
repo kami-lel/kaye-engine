@@ -228,6 +228,16 @@ class TestExistingFileUnderDryRun:
         )
 
 
+# TestGrokLogger  ###############################################################
+class TestGrokLogger:
+    def test_grok_logger_wears_the_dry_badge(_, caplog):
+        enable_dry_run()
+
+        kamilog.getLogger("kaye-engine.grok").warning("plan")
+
+        assert dry_run.DRY_BADGE in caplog.records[-1].badges
+
+
 # TestWiring  ####################################################################
 class TestWiring:
     @pytest.mark.parametrize(

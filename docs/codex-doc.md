@@ -65,7 +65,7 @@ Here `-c` means `--coder`; the comment toggle is long-form only (`--comment`/`--
 
 ## Marketplace Repo
 
-`build-github-marketplace` is a top-level command, not a `codex` subcommand. One run writes a marketplace repo root that both Claude and Codex add by URL, for a release workflow to push to a public repo. Run it from the consumer's console script:
+`build-github-marketplace` is a top-level command, not a `codex` subcommand. One run writes a marketplace repo root that Claude, Codex and Grok add by URL, for a release workflow to push to a public repo. Run it from the consumer's console script:
 
 ```bash
 CONSUMER_CLI build-github-marketplace market
@@ -75,15 +75,19 @@ CONSUMER_CLI build-github-marketplace market
 market/
 ├── .claude-plugin/marketplace.json     # Claude
 ├── .agents/plugins/marketplace.json    # Codex
+├── .grok-plugin/marketplace.json       # Grok
+├── .cursor-plugin/marketplace.json     # Grok Agents Window
 └── plugins/
     ├── claude/PLUGIN_NAME/             # rendered for surface claude
-    └── codex/PLUGIN_NAME/              # rendered for surface codex
+    ├── codex/PLUGIN_NAME/              # rendered for surface codex
+    ├── grok/PLUGIN_NAME/               # rendered for surface grok
+    └── grok-window/PLUGIN_NAME/        # rendered for surface grok-window
 ```
 
 - `OUTPUT`: the one required argument; there is no consumer argument
 - the marketplace is named `REPO-marketplace` from `set_repo_name`, so it never clashes with the local marketplace, named `REPO`; the default consumer's metadata describes and owns it
-- only `.claude-plugin/`, `.agents/` and `plugins/` are written; a `README.md` or any other root file is left alone
-- `--surface` is refused, since each half renders its own surface; the other render flags apply to both
+- only `.claude-plugin/`, `.agents/`, `.grok-plugin/`, `.cursor-plugin/` and `plugins/` are written; a `README.md` or any other root file is left alone
+- `--surface` is refused, since each platform renders its own surface; the other render flags apply to both
 - `--dry-run` lists every write and writes nothing
 
 Once pushed, users add it by URL:

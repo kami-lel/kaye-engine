@@ -4,7 +4,7 @@ prompt-builtin_render_profiles_test.py
 Unit Tests (using pytest) for:
 
 - the built-in claude and claude-vsc profiles
-- the built-in continue, hermes, comfy and codex profiles
+- the built-in continue, hermes, comfy, codex, grok and grok-window profiles
 - AFFORDANCE_GROUPS
 - BUILTIN_AFFORDANCES remarks
 - register_builtin_render_profiles()
@@ -58,6 +58,8 @@ CONTINUE_PROFILE = _profile("continue")
 HERMES_PROFILE = _profile("hermes")
 COMFY_PROFILE = _profile("comfy")
 CODEX_PROFILE = _profile("codex")
+GROK_PROFILE = _profile("grok")
+GROK_WINDOW_PROFILE = _profile("grok-window")
 
 
 # Pytest unit tests  ###########################################################
@@ -148,13 +150,15 @@ class TestConditionalSidecars:
 class TestRegistry:
 
     def test_every_built_in_name_present_in_order(_):
-        assert list(render_profile_registry)[:6] == [
+        assert list(render_profile_registry)[:8] == [
             "claude",
             "claude-vsc",
             "continue",
             "hermes",
             "comfy",
             "codex",
+            "grok",
+            "grok-window",
         ]
 
     def test_retired_names_are_gone(_):
@@ -173,6 +177,8 @@ class TestRegistry:
             "hermes": "Hermes Agents",
             "comfy": "Comfy Org ComfyUI image prompts",
             "codex": "OpenAI Codex: CLI, IDE extension, app",
+            "grok": "xAI Grok terminal: grok",
+            "grok-window": "xAI Grok Agents Window",
         }
 
     def test_img_name_is_gone(_):
@@ -191,7 +197,7 @@ class TestRegistry:
     def test_registers_into_an_empty_registry(_):
         with isolated_render_profiles():
             register_builtin_render_profiles()
-            assert len(render_profile_registry) == 6
+            assert len(render_profile_registry) == 8
 
 
 class TestAffordanceGroups:
@@ -215,6 +221,7 @@ class TestAffordanceGroups:
             "Hermes:read_terminal",
             "Hermes:close_terminal",
             "Codex:shell",
+            "Grok:run_terminal_command",
         }
 
     def test_ask_user_question_registers_both_variants(_):
@@ -223,6 +230,7 @@ class TestAffordanceGroups:
             "Claude:AskUserQuestion",
             "Hermes:clarify",
             "Codex:request_user_input",
+            "Grok:ask_user_question",
         }
 
     def test_web_registers_one_variant(_):
@@ -231,6 +239,7 @@ class TestAffordanceGroups:
             "Hermes:web_search",
             "Hermes:web_extract",
             "Codex:web_search",
+            "Grok:web~",
         }
 
     @pytest.mark.parametrize(
@@ -410,8 +419,8 @@ class TestHermesVariants:
 class TestBuiltinRemarks:
 
     def test_counts(_):
-        assert len(BUILTIN_AFFORDANCES) == 63
-        assert sum(len(v) for _, v in BUILTIN_AFFORDANCES.values()) == 139
+        assert len(BUILTIN_AFFORDANCES) == 64
+        assert sum(len(v) for _, v in BUILTIN_AFFORDANCES.values()) == 154
 
     def test_affordance_groups_derived_from_data(_):
         assert AFFORDANCE_GROUPS == {
@@ -524,3 +533,54 @@ class TestCodexProfile:
         assert "[Codex:shell]" in sidecars
         assert "[for Claude]" not in sidecars
         assert sidecars[-1] == "avoid"
+
+
+class TestGrokProfiles:
+
+    def test_terminal_carries_every_grok_variant_git_and_image_model(_):
+        grok = [
+            name for name in GROK_PROFILE.variants if name.startswith("Grok:")
+        ]
+
+        assert set(grok) == {
+            "Grok:ask_user_question",
+            "Grok:search_replace/write~",
+            "Grok:todo_write",
+            "Grok:run_terminal_command",
+            "Grok:spawn_subagent~",
+            "Grok:enter/exit_plan_mode",
+            "Grok:scheduler~",
+            "Grok:memory~",
+            "Grok:web~",
+            "Grok:monitor",
+            "Grok:grep/list_dir~",
+            "Grok:search_tool/use_tool",
+            "Grok:skill",
+            "Grok:lsp",
+            "Grok:image_gen~",
+        }
+        assert GROK_PROFILE.variants[-2:] == ("git", "QwenImage")
+
+    def test_window_carries_no_tool_variant(_):
+        assert GROK_WINDOW_PROFILE.variants == ("git", "QwenImage")
+
+    @pytest.mark.parametrize("profile", [GROK_PROFILE, GROK_WINDOW_PROFILE])
+    def test_no_other_clients_variant_or_identity(_, profile):
+        assert not any(
+            name.startswith(("Claude:", "Codex:", "Hermes:"))
+            for name in profile.variants
+        )
+        for marker in ("[for Claude]", "[for Codex]", "[for Hermes]"):
+            assert marker not in profile.conditional_sidecars
+
+    def test_identity_and_avoid_sidecars(_):
+        terminal = GROK_PROFILE.conditional_sidecars
+        window = GROK_WINDOW_PROFILE.conditional_sidecars
+
+        assert "[for Grok]" in terminal
+        assert "[for Grok Window]" not in terminal
+        assert "[for Grok]" in window
+        assert "[for Grok Window]" in window
+        assert "[Grok:skill]" in terminal
+        assert not any(name.startswith("[Grok:") for name in window)
+        assert terminal[-1] == window[-1] == "avoid"

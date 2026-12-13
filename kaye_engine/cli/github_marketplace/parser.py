@@ -45,7 +45,7 @@ _DESCRIPTION = (
     __doc__
     + """
 
-writes into OUTPUT a marketplace repo root that both Claude and Codex add
+writes into OUTPUT a marketplace repo root that Claude, Codex and Grok add
 by URL, for a release workflow to push to the marketplace repo:
 
 OUTPUT/
@@ -54,13 +54,20 @@ OUTPUT/
 ├── .agents/
 │   └── plugins/
 │       └── marketplace.json  (Codex)
+├── .grok-plugin/
+│   └── marketplace.json      (Grok)
+├── .cursor-plugin/
+│   └── marketplace.json      (Grok Agents Window)
 └── plugins/
     ├── claude/PLUGIN_NAME/   (surface claude)
-    └── codex/PLUGIN_NAME/    (surface codex)
+    ├── codex/PLUGIN_NAME/    (surface codex)
+    ├── grok/PLUGIN_NAME/     (surface grok)
+    └── grok-window/PLUGIN_NAME/  (surface grok-window)
 
 the marketplace is named REPO-marketplace from the repo name the consumer
-project registered, and lists every plugin consumer; only the 3 entries
-above are written, so a README.md or any other root file stays untouched.
+project registered, and lists every plugin consumer; only the 4 manifests
+and 4 plugin folders above are written, so a README.md or any other root
+file stays untouched.
 --surface is refused: each half renders its own surface. --dry-run lists
 every write and writes nothing. Run it from a consumer's console script:
 CONSUMER_CLI build-github-marketplace market

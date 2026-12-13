@@ -11,6 +11,9 @@ from kaye_engine.repo import get_repo_name, get_repo_version
 
 __all__ = (
     "ASSET_DESKTOP_PLUGIN",
+    "ASSET_GROK_INSTALLER",
+    "ASSET_GROK_SYSTEM_PROMPT",
+    "ASSET_GROK_WINDOW_SYSTEM_PROMPT",
     "ASSET_SYSTEM_PROMPT",
     "ASSET_VSC_INSTALLER",
     "OS_LINUX",
@@ -25,6 +28,16 @@ __all__ = (
 ASSET_DESKTOP_PLUGIN = "claude-desktop-plugin"
 ASSET_VSC_INSTALLER = "claude-vsc-installer"
 ASSET_SYSTEM_PROMPT = "claude-system-prompt"
+ASSET_GROK_INSTALLER = "grok-installer"
+ASSET_GROK_SYSTEM_PROMPT = "grok-system-prompt"
+ASSET_GROK_WINDOW_SYSTEM_PROMPT = "grok-window-system-prompt"
+
+_INSTALLER_TYPES = (ASSET_VSC_INSTALLER, ASSET_GROK_INSTALLER)
+_PROMPT_TYPES = (
+    ASSET_SYSTEM_PROMPT,
+    ASSET_GROK_SYSTEM_PROMPT,
+    ASSET_GROK_WINDOW_SYSTEM_PROMPT,
+)
 
 OS_WINDOWS = "Win"
 OS_LINUX = "linux"
@@ -46,8 +59,10 @@ def get_release_asset_stem(
     includes_version=True,
 ):
     """
-    :param asset_type: ``ASSET_DESKTOP_PLUGIN``, ``ASSET_VSC_INSTALLER`` or
-            ``ASSET_SYSTEM_PROMPT``
+    :param asset_type: ``ASSET_DESKTOP_PLUGIN``, an installer
+            (``ASSET_VSC_INSTALLER``, ``ASSET_GROK_INSTALLER``) or a system
+            prompt (``ASSET_SYSTEM_PROMPT``, ``ASSET_GROK_SYSTEM_PROMPT``,
+            ``ASSET_GROK_WINDOW_SYSTEM_PROMPT``)
     :type asset_type: str
     :param os_name: the installer's OS, ``OS_WINDOWS`` or ``OS_LINUX``;
             required for an installer, refused for a plugin
@@ -70,7 +85,7 @@ def get_release_asset_stem(
             ``-CONSUMER``, ``-OS`` or ``-VARIANT``
     :rtype: str
     """
-    if prompt_variant is not None and asset_type != ASSET_SYSTEM_PROMPT:
+    if prompt_variant is not None and asset_type not in _PROMPT_TYPES:
         raise ValueError("only a system prompt takes a prompt_variant")
     if asset_type == ASSET_DESKTOP_PLUGIN:
         if os_name is not None:
@@ -80,7 +95,7 @@ def get_release_asset_stem(
             consumer != get_default_consumer().canonical_name
         ):
             segments.append(consumer)
-    elif asset_type == ASSET_VSC_INSTALLER:
+    elif asset_type in _INSTALLER_TYPES:
         if consumer is not None:
             raise ValueError("an installer takes no consumer")
         if os_name not in _INSTALLER_EXTENSIONS:
@@ -90,7 +105,7 @@ def get_release_asset_stem(
                 )
             )
         segments = [asset_type, os_name]
-    elif asset_type == ASSET_SYSTEM_PROMPT:
+    elif asset_type in _PROMPT_TYPES:
         if os_name is not None or consumer is not None:
             raise ValueError("a system prompt takes no os_name or consumer")
         if prompt_variant not in _PROMPT_VARIANTS:
@@ -135,7 +150,7 @@ def get_release_asset_name(
     )
     if asset_type == ASSET_DESKTOP_PLUGIN:
         extension = ".zip"
-    elif asset_type == ASSET_SYSTEM_PROMPT:
+    elif asset_type in _PROMPT_TYPES:
         extension = ".md"
     else:
         extension = _INSTALLER_EXTENSIONS[os_name]

@@ -133,4 +133,4 @@ parsed_args = cli_parser.parse_args()
 parsed_args.func(parsed_args)
 ```
 
-The `claude`, `codex` and `hermes` subcommands also need `setup_claude_cli(...)`, `setup_codex_cli(...)` and `setup_hermes_cli(...)` as the last step; a missing one exits 1 and names what is absent.
+The `claude`, `codex`, `grok` and `hermes` subcommands also need `setup_claude_cli(...)`, `setup_codex_cli(...)`, `setup_grok_cli(...)` and `setup_hermes_cli(...)` as the last step; a missing one exits 1 and names what is absent.

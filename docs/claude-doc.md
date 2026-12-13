@@ -96,6 +96,8 @@ CONSUMER_CLI build-github-release-assets dist
 - one Claude Desktop plugin `.zip` per plugin consumer of the process, built as `claude plugin -z` builds it
 - the VS Code installer for Windows (`.zip`) and for Linux (`.run`): one click puts the current `CLAUDE.md` and every plugin into `~/.claude/`, registers the marketplace, and enables the plugins, with no Kaye Engine on the user's machine; the steps are in [Installer Algorithm](installer-algorithm-doc.md#claude-vs-code-plugin). Windows: extract the zip, double-click `install.cmd`. Linux: `bash NAME.run`. Both take no option. To remove: delete the `REPO/` folder and its keys in `settings.json`
 - the User System Prompt as 2 `.md` files for marketplace users to paste by hand: `-chat` (Chat Blueprint, as `user-system-prompt`) and `-coder` (Chat + Coder, as `user-system-prompt -c`)
+- the Grok installer for Windows (`.zip`) and for Linux (`.run`), placing the Grok prompt and plugins into `~/.grok/`; `--agents-window` also places the Agents Window plugins; details in [grok-doc.md](grok-doc.md)
+- the Grok System Prompt as 2 `.md` files for the terminal, and 2 for the Agents Window, which the user pastes into Customize, Rules: `-chat` and `-coder`
 - the installers always render for the `claude-vsc` surface; `--surface` applies to the zips and the prompts only
 - `--dry-run` lists every asset and writes nothing
 - it takes the [render flags](#render-flags) below
@@ -105,7 +107,7 @@ Every file is named `REPO-VERSION-TYPE[-X].ext`:
 | part | value |
 | --- | --- |
 | `REPO`, `VERSION` | the repo name and version the consumer project registered with `set_repo_name` and `set_repo_version` |
-| `TYPE` | `claude-desktop-plugin`, `claude-vsc-installer` or `claude-system-prompt` |
+| `TYPE` | `claude-desktop-plugin`, `claude-vsc-installer` or `claude-system-prompt`; Grok: `grok-installer`, `grok-system-prompt` or `grok-window-system-prompt` |
 | `-CONSUMER` | a plugin zip only; left out for the default consumer (`set_default_consumer`), so the name never repeats the repo name |
 | `-OS` | an installer only: `Win` (`.zip`) or `linux` (`.run`) |
 | `-VARIANT` | a system prompt only: `chat` or `coder` (`.md`) |
@@ -114,7 +116,7 @@ An unset repo name, repo version, or default consumer exits 1 before anything is
 
 ## Build the Marketplace Repo
 
-`build-github-marketplace OUTPUT` writes one marketplace repo root, `REPO-marketplace`, holding both a Claude and a Codex marketplace, for a release workflow to push to a public repo; users then run `/plugin marketplace add OWNER/REPO-marketplace`. It writes only `.claude-plugin/`, `.agents/` and `plugins/`, so a hand-written `README.md` stays. Details in [codex-doc.md](codex-doc.md#marketplace-repo).
+`build-github-marketplace OUTPUT` writes one marketplace repo root, `REPO-marketplace`, holding a Claude, a Codex, a Grok and a Grok Agents Window marketplace, for a release workflow to push to a public repo; users then run `/plugin marketplace add OWNER/REPO-marketplace`. It writes only `.claude-plugin/`, `.agents/`, `.grok-plugin/`, `.cursor-plugin/` and `plugins/`, so a hand-written `README.md` stays. Details in [codex-doc.md](codex-doc.md#marketplace-repo) and [grok-doc.md](grok-doc.md).
 
 ## Render Flags
 
