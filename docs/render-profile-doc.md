@@ -183,11 +183,11 @@ See [Sidecar Node Documentation](sidecar-doc.md#conditional-sidecars) for the no
 
 ## Variants
 
-`variants` switches on the affordance sidecars: `Usage`, `Lack`, and `Fallback`. List the variants available on the target, and the engine picks the matching sidecars:
+`variants` switches on the affordance sidecars: `Usage`, `Fallback`, and `Lack`. List the variants available on the target, and the engine picks the matching sidecars:
 
 - a listed variant includes its `Usage` sidecar
 - an unlisted variant includes its `Lack` sidecar
-- an affordance includes its `Usage` sidecar when any of its variants is listed, otherwise its `Fallback` sidecar
+- an affordance includes its `Usage` and `Fallback` sidecars when any of its variants is listed, otherwise its `Lack` sidecar
 
 ```python
 render_prompt(bp, profile=RenderProfile(variants=("Claude:TodoWrite",)))
@@ -196,7 +196,7 @@ render_prompt(bp, profile=RenderProfile(variants=("Claude:TodoWrite",)))
 The field has three states:
 
 - `None`: off, affordance sidecars are ignored (default)
-- `()`: on, with every variant absent, so every `Lack` and `Fallback` sidecar applies
+- `()`: on, with every variant absent, so every `Lack` sidecar applies
 - `("A", "B")`: on, with `A` and `B` present
 
 See [Affordance Documentation](sidecar-doc.md#checkmark-evaluation) for how the sidecars are derived. Conditional sidecars and variants share one step before the tree walk, and both require the sidecar's parent to be checkmarked.

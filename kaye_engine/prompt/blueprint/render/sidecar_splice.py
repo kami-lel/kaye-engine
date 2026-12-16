@@ -13,9 +13,10 @@ def _build_variant_sidecar_map(variants):
     """
     build a sidecar-name -> should-checkmark lookup: one ``Usage``/
     ``Lack`` entry pair per ``variant_registry`` entry, checkmarked on
-    presence/absence in ``variants``, and one ``Usage``/``Fallback``
-    entry pair per ``affordance_registry`` entry, checkmarked when
-    any/none of its registered variants are present in ``variants``
+    presence/absence in ``variants``, and a ``Usage``/``Fallback``/
+    ``Lack`` entry trio per ``affordance_registry`` entry: ``Usage`` and
+    ``Fallback`` checkmarked when any of its registered variants is
+    present in ``variants``, ``Lack`` when it has variants and none is
 
     (helper function used in ``splice_sidecars()``)
 
@@ -44,11 +45,12 @@ def _build_variant_sidecar_map(variants):
         member_availabilities = variants_by_affordance.get(
             affordance.canonical_name, ()
         )
-        sidecar_map[affordance.usage_sidecar_name] = any(member_availabilities)
-        all_missing = bool(member_availabilities) and not any(
-            member_availabilities
+        is_any = any(member_availabilities)
+        sidecar_map[affordance.usage_sidecar_name] = is_any
+        sidecar_map[affordance.fallback_sidecar_name] = is_any
+        sidecar_map[affordance.lack_sidecar_name] = (
+            bool(member_availabilities) and not is_any
         )
-        sidecar_map[affordance.fallback_sidecar_name] = all_missing
 
     return sidecar_map
 

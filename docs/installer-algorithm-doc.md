@@ -251,6 +251,6 @@ the Linux script and PowerShell all bind to them.
 ### Differences
 
 The Agents Window gets no tool names, because xAI documents none: its prompt
-is the `grok-window` surface, with Fallback text where a tool would be named.
+is the `grok-window` surface, with Lack text where a tool would be named.
 The Windows path for `~/.cursor` is assumed, not documented, and is checked
 in real clients only.

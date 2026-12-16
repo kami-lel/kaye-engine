@@ -235,16 +235,17 @@ The reserved names are also exported as constants of that module: `AVOID_NAME` p
 
 A registered affordance or variant derives its own sidecar names, see [Affordances and Variants](sidecar-doc.md#affordance) for the registry.
 
-Each level derives a `Usage` sidecar and one mirror-opposite sidecar:
+Each level derives a `Usage` sidecar and a mirror-opposite `Lack`; an affordance also derives `Fallback`:
 
 | Level | Sidecar | Checkmarked when |
 | --- | --- | --- |
 | variant | `{[variant canonical_name] Usage}` | that variant is present |
 | variant | `{[variant canonical_name] Lack}` | that variant is absent |
 | affordance | `{[affordance canonical_name] Usage}` | at least one of its variants is present |
-| affordance | `{[affordance canonical_name] Fallback}` | every one of its variants is absent |
+| affordance | `{[affordance canonical_name] Fallback}` | at least one of its variants is present |
+| affordance | `{[affordance canonical_name] Lack}` | every one of its variants is absent |
 
-Author each affordance and variant sidecar under a checkmarked node, one level deeper than its parent, describing what to do in that case, per [Sidecar Nodes](#sidecar-nodes). An affordance with no registered variant never fires either of its sidecars.
+Author each affordance and variant sidecar under a checkmarked node, one level deeper than its parent, describing what to do in that case, per [Sidecar Nodes](#sidecar-nodes). An affordance with no registered variant never fires any of its sidecars.
 
 > [!WARNING]
 > Both levels use the literal suffix `Usage`. An affordance and a variant sharing one `canonical_name` collide on a single sidecar key, so keep the names unique across both registries.

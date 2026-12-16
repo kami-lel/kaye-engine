@@ -115,7 +115,7 @@ Every subcommand takes the same render flags, explained in [render-profile-doc.m
 
 ## Surface
 
-The `codex` surface carries the Codex tool variants (`Codex:shell`, `Codex:apply_patch`, `Codex:update_plan`, `Codex:request_user_input`, `Codex:web_search`, `Codex:view_image`), `git`, and the image model, plus the `[for Codex]` identity sidecar. It carries no Claude variant, so content written for a Claude-only tool renders its Fallback; see [render-profile-doc.md](render-profile-doc.md#surfaces).
+The `codex` surface carries the Codex tool variants (`Codex:shell`, `Codex:apply_patch`, `Codex:update_plan`, `Codex:request_user_input`, `Codex:web_search`, `Codex:view_image`), `git`, and the image model, plus the `[for Codex]` identity sidecar. It carries no Claude variant, so content written for a Claude-only tool renders its Lack; see [render-profile-doc.md](render-profile-doc.md#surfaces).
 
 ## Setup for Consumer Packages
 
