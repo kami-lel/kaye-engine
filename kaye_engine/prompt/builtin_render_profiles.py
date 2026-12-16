@@ -66,6 +66,7 @@ _VSC_AFFORDANCES = (
     "Claude:Docs~",
     "Claude:PDFViewer~",
     "Claude:Gmail",
+    "Claude:GoogleSheets~",
     "Claude:TickTick",
     "Claude:getDiagnostics",
 ) + _COMMON_AFFORDANCES

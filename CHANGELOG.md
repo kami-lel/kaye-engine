@@ -33,6 +33,7 @@ manually add chat & coder, instead by data structure
 - `build-github-marketplace`: also writes `.grok-plugin/`, `.cursor-plugin/`, `plugins/grok/`, `plugins/grok-window/`; publish scripts must copy the new folders
 - `build-github-release-assets`: 6 Grok files (Windows & Linux installers, 4 prompt files)
 - `[affordance] Lack` sidecar: renders when no variant of the affordance is present
+- `spreadsheet` affordance with `Claude:GoogleSheets~` variant, on the `claude` and VS Code profiles
 
 > [!WARNING]
 > Grok support is not yet thoroughly tested in the real Grok clients: some steps may not work as described

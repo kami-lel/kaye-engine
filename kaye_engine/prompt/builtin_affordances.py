@@ -272,6 +272,15 @@ BUILTIN_AFFORDANCES = {
             "Claude:Gmail": "use Gmail",
         },
     ),
+    "spreadsheet": (
+        "read and write spreadsheets",
+        {
+            "Claude:GoogleSheets~": (
+                "read and write Google Sheets: get_spreadsheet, "
+                "get_values, update_values, append_values, +5 more"
+            ),
+        },
+    ),
     "getting-things-done": (
         "manage tasks",
         {
