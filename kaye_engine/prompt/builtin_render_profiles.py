@@ -98,7 +98,7 @@ _GROK_AFFORDANCES = tuple(
 ) + ("git", "QwenImage")
 
 # the Grok Agents Window documents no tool name, so no Grok variant: every
-# tool affordance renders its Fallback
+# tool affordance renders its Lack
 _GROK_WINDOW_AFFORDANCES = ("git", "QwenImage")
 
 # identity marker every Claude surface shares
@@ -164,14 +164,14 @@ def register_builtin_render_profiles():
             " Code",
         ),
         # no affordance variants (empty, not None, so affordance gating
-        # stays on and Fallback content renders), no Claude identity
+        # stays on and Lack content renders), no Claude identity
         (
             "continue",
             RenderProfile(variants=(), conditional_sidecars=(_AVOID_SIDECAR,)),
             "Continue.dev rules",
         ),
         # the Hermes tool variants plus the image model, no Claude
-        # affordance variants (so Claude-only Fallbacks render), plus the
+        # affordance variants (so Claude-only Lacks render), plus the
         # Hermes identity marker
         (
             "hermes",
@@ -185,7 +185,7 @@ def register_builtin_render_profiles():
             "Hermes Agents",
         ),
         # the image model alone, so every Claude-tool affordance renders its
-        # Fallback; no Claude identity
+        # Lack; no Claude identity
         (
             "comfy",
             RenderProfile(
@@ -195,7 +195,7 @@ def register_builtin_render_profiles():
             "Comfy Org ComfyUI image prompts",
         ),
         # the Codex tool variants plus git and the image model, no Claude
-        # affordance variants (so Claude-only Fallbacks render), plus the
+        # affordance variants (so Claude-only Lacks render), plus the
         # Codex identity marker
         (
             "codex",

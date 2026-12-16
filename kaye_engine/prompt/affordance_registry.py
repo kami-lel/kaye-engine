@@ -13,8 +13,8 @@ that family (e.g. ``ask_user_input_v0``), linked to it via
 description that is its de facto documentation. A corpus authors ``{[variant canonical_name]
 Usage}``/``Lack`` sidecars per variant, checkmarked when that variant
 is present/absent, and ``{[affordance canonical_name] Usage}``/
-``Fallback`` sidecars per family, checkmarked when any/none of its
-variants are present
+``Fallback``/``Lack`` sidecars per family: ``Usage`` and ``Fallback``
+checkmarked when any of its variants is present, ``Lack`` when none is
 """
 
 from dataclasses import dataclass
@@ -32,8 +32,8 @@ __all__ = (
 @dataclass(kw_only=True)
 class Affordance:
     """
-    a registered capability family, and the ``Usage``/``Fallback``
-    sidecar names derived from its ``canonical_name``
+    a registered capability family, and the ``Usage``/``Fallback``/
+    ``Lack`` sidecar names derived from its ``canonical_name``
 
 
     :param canonical_name: unique identifier for this affordance
@@ -58,11 +58,20 @@ class Affordance:
     @property
     def fallback_sidecar_name(self):
         """
+        :return: the sidecar name checkmarked when any variant of
+                this affordance is present
+        :rtype: str
+        """
+        return "[{}] Fallback".format(self.canonical_name)
+
+    @property
+    def lack_sidecar_name(self):
+        """
         :return: the sidecar name checkmarked when every variant of
                 this affordance is absent
         :rtype: str
         """
-        return "[{}] Fallback".format(self.canonical_name)
+        return "[{}] Lack".format(self.canonical_name)
 
 
 @dataclass(kw_only=True)

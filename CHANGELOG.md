@@ -32,11 +32,17 @@ manually add chat & coder, instead by data structure
 - `grok build`: global prompt & enabled plugins into `~/.grok`, `--agents-window` also into `~/.cursor`
 - `build-github-marketplace`: also writes `.grok-plugin/`, `.cursor-plugin/`, `plugins/grok/`, `plugins/grok-window/`; publish scripts must copy the new folders
 - `build-github-release-assets`: 6 Grok files (Windows & Linux installers, 4 prompt files)
+- `[affordance] Lack` sidecar: renders when no variant of the affordance is present
 
 > [!WARNING]
 > Grok support is not yet thoroughly tested in the real Grok clients: some steps may not work as described
 
 ### Changed
+
+- `[affordance] Fallback` sidecar: now renders when any variant is present; [docs](docs/sidecar-doc.md#affordance-sidecars)
+
+> [!WARNING]
+> Breaking: rename every affordance `Fallback` node meaning "no tool" to `Lack`, or it renders only when a tool is present
 
 ### Deprecated
 

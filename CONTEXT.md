@@ -191,9 +191,9 @@ affordance raises `KeyError`). Each carries a `remark`, a short verb-first
 description that is its documentation, listed by `affordance` and `variant`.
 Each variant derives
 `[{name}] Usage` (checkmarked when present) and `[{name}] Lack` (when
-absent) sidecars; each affordance derives `[{name}] Usage` (at least one
-variant present) and `[{name}] Fallback` (every variant absent, ≥1
-registered). Q.v. [affordance documentation](docs/sidecar-doc.md#affordance).
+absent) sidecars; each affordance derives `[{name}] Usage` and
+`[{name}] Fallback` (at least one variant present) and `[{name}] Lack`
+(every variant absent, ≥1 registered). Q.v. [affordance documentation](docs/sidecar-doc.md#affordance).
 
 Every **rendering command** (list and flags in [AGENTS.md](AGENTS.md)) shares one parent
 parser and one aux function, `build_render_profile_parent_parser`/

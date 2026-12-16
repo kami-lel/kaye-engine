@@ -42,7 +42,7 @@ Every command needs the consumer package to register itself first; without it, t
 | Agents Window | pasted by hand into Customize, Rules | `~/.cursor/plugins/local/` | `grok-window` |
 
 - The terminal client carries every Grok tool variant, such as `Grok:run_terminal_command` and `Grok:spawn_subagent`
-- The Agents Window gets no tool names, since xAI documents none: content for Claude-only or Grok-only tools renders its Fallback there
+- The Agents Window gets no tool names, since xAI documents none: content for Claude-only or Grok-only tools renders its Lack there
 - Plugins are off until enabled: `grok build` adds each placed name to `[plugins] enabled` in `config.toml` as a text edit, leaving every other byte as it was
 
 ## Release Assets

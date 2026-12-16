@@ -125,6 +125,7 @@ class TestRefusedTarget:
             ("A", "{avoid}"),
             ("A", "{[Claude:Skill] Usage}"),
             ("A", "{[memory] Fallback}"),
+            ("A", "{[memory] Lack}"),
             ("(today)",),
             ("A", "(x)"),
         ],
