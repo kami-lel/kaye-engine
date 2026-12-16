@@ -264,6 +264,14 @@ class TestAffordanceGroups:
             "Claude:TickTick",
         }
 
+    def test_spreadsheet_registers_google_sheets_variant(_):
+        assert AFFORDANCE_GROUPS["spreadsheet"] == (
+            "Claude:GoogleSheets~",
+        )
+
+    def test_vsc_profile_carries_google_sheets_variant(_):
+        assert "Claude:GoogleSheets~" in VSC_PROFILE.variants
+
     def test_image_model_registers_qwen_image(_):
         assert AFFORDANCE_GROUPS["image-model"] == ("QwenImage",)
 
@@ -419,8 +427,8 @@ class TestHermesVariants:
 class TestBuiltinRemarks:
 
     def test_counts(_):
-        assert len(BUILTIN_AFFORDANCES) == 64
-        assert sum(len(v) for _, v in BUILTIN_AFFORDANCES.values()) == 154
+        assert len(BUILTIN_AFFORDANCES) == 65
+        assert sum(len(v) for _, v in BUILTIN_AFFORDANCES.values()) == 155
 
     def test_affordance_groups_derived_from_data(_):
         assert AFFORDANCE_GROUPS == {
