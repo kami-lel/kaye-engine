@@ -172,7 +172,7 @@ registries, sharing one flag set (`-r` regex filter, `-c` columns, `-l` cards,
 ### Using Kaye Engine with Claude
 
 Package Kaye Engine as a Claude Desktop plugin or wire it into the Claude Code
-VS Code Extension, which `claude vs-code-extension` now registers and enables
+VS Code Extension, which `claude vs-code-extension` registers and enables
 in `settings.json` with no manual step.
 
 Q.v. [Using Kaye Engine with Claude documentation](docs/claude-doc.md); the
@@ -185,7 +185,7 @@ specifies.
 Export plugins, a marketplace, Agent Skills, or a global prompt to OpenAI
 Codex with `kaye-engine codex` (alias `o`); Codex installs plugins only from
 a marketplace, which `build-github-marketplace` publishes as one repo shared
-with Claude.
+with Claude and Grok.
 
 Q.v. [Support for OpenAI Codex documentation](docs/codex-doc.md)
 

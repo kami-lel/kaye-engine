@@ -305,7 +305,7 @@ register_affordance("ask-user-question", "ask multiple-choice questions")
 
 ### Affordance Sidecars
 
-An affordance derives two sidecar names from its `canonical_name`:
+An affordance derives three sidecar names from its `canonical_name`:
 
 | Sidecar | Property | Checkmarked when |
 | --- | --- | --- |

@@ -27,13 +27,37 @@ manually add chat & coder, instead by data structure
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+
+
+
+
+
+
+
+
+
+
+
+
+## 2026-12-24: Major Release [14.0.0]
+
+### Added
+
 - xAI Grok support: `grok` & `grok-window` (Agents Window) surfaces, `Grok:` affordance variants, `image-generation` affordance
-- `grok` command group, alias `k`: `plugin`, `marketplace`, `skills`, `user-system-prompt`, `build`; consumers call `setup_grok_cli`; [docs](docs/grok-doc.md)
-- `grok build`: global prompt & enabled plugins into `~/.grok`, `--agents-window` also into `~/.cursor`
-- `build-github-marketplace`: also writes `.grok-plugin/`, `.cursor-plugin/`, `plugins/grok/`, `plugins/grok-window/`; publish scripts must copy the new folders
-- `build-github-release-assets`: 6 Grok files (Windows & Linux installers, 4 prompt files)
+- `grok` command group (alias `k`), `grok build` one-step setup included; consumers call `setup_grok_cli`; [docs](docs/grok-doc.md)
+- marketplace & release assets cover Grok: publish scripts must copy the new folders
 - `[affordance] Lack` sidecar: renders when no variant of the affordance is present
-- `spreadsheet` affordance with `Claude:GoogleSheets~` variant, on the `claude` and VS Code profiles
+- `spreadsheet` affordance with `Claude:GoogleSheets~` variant, on `claude` & VS Code surfaces
 
 > [!WARNING]
 > Grok support is not yet thoroughly tested in the real Grok clients: some steps may not work as described
@@ -45,13 +69,6 @@ manually add chat & coder, instead by data structure
 > [!WARNING]
 > Breaking: rename every affordance `Fallback` node meaning "no tool" to `Lack`, or it renders only when a tool is present
 
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 
 
@@ -3494,7 +3511,8 @@ re `dify_studio/`:
 
 
 
-[unreleased]: https://github.com/kami-lel/kaye-engine/compare/v13.0.3...dev
+[unreleased]: https://github.com/kami-lel/kaye-engine/compare/v14.0.0...dev
+[14.0.0]: https://github.com/kami-lel/kaye-engine/compare/v13.0.3...v14.0.0
 [13.0.3]: https://github.com/kami-lel/kaye-engine/compare/v13.0.2...v13.0.3
 [13.0.2]: https://github.com/kami-lel/kaye-engine/compare/v13.0.1...v13.0.2
 [13.0.1]: https://github.com/kami-lel/kaye-engine/compare/v13.0.0...v13.0.1

@@ -153,14 +153,9 @@ siblings under `kaye-engine`, so a single-logger call leaves the rest at the
 default. A new engine logger must be named `kaye-engine.<part>`; it then
 inherits the level with no further wiring.
 
-Every `claude`, `codex`, `grok` and `hermes` subcommand needs each consumer
-package to call `register_consumer(display_name, canonical_name, version)`
-and the console command's setup to call `set_entry_consumer(canonical_name)`
-first, plus `setup_claude_cli(...)`, `setup_codex_cli(...)`,
-`setup_grok_cli(...)` or `setup_hermes_cli(...)` respectively, whose names are optional: a subcommand
-needing an unset one exits 1. On a bare checkout the getters log
-`logger.critical` and raise `SystemExit(1)`: expected, not a bug. Getter
-list in [CONTEXT.md](CONTEXT.md).
+`claude`, `codex`, `grok` and `hermes` subcommands exit 1 on a bare checkout,
+with no consumer registered and set up: expected, not a bug. Setup sequence in
+[CONTEXT.md](CONTEXT.md).
 
 ## Code Conventions
 
