@@ -26,16 +26,23 @@ from kaye_engine.repo import set_repo_name, set_repo_version
 
 from tests.cli.claude.plugin_consumers_test import _FakeMetadata
 from tests.cli.github_release_installer_windows_test import fake_payload
+from tests.cli.grok_release_helper import fake_grok_release
 from tests.consumer_helper import isolated_consumers, isolated_repo
 from tests.corpus_helper import load_corpus_from_sources
 
 _INSTALLERS = [
     "{}-claude-vsc-installer-Win.zip",
     "{}-claude-vsc-installer-linux.run",
+    "{}-grok-installer-Win.zip",
+    "{}-grok-installer-linux.run",
 ]
 _PROMPTS = [
     "{}-claude-system-prompt-chat.md",
     "{}-claude-system-prompt-coder.md",
+    "{}-grok-system-prompt-chat.md",
+    "{}-grok-system-prompt-coder.md",
+    "{}-grok-window-system-prompt-chat.md",
+    "{}-grok-window-system-prompt-coder.md",
 ]
 
 
@@ -63,7 +70,7 @@ def _isolation():
     disable_dry_run()
     clear_corpus_tree()
     load_corpus_from_sources(["# R\n"])
-    with isolated_consumers(), isolated_repo(), patch.dict(
+    with fake_grok_release(), isolated_consumers(), isolated_repo(), patch.dict(
         exportable_registry, {}, clear=True
     ), patch.object(package_meta, "metadata") as meta_mock, patch.object(
         installer_stage, "generate_vs_code_payload", fake_payload

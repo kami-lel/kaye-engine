@@ -3,7 +3,7 @@
 One spec per install target: every implementer of a target follows it and
 differs only in tooling. A change goes through this doc first, then each
 implementer, then the parity test. Targets so far: [Claude VS Code
-Plugin](#claude-vs-code-plugin).
+Plugin](#claude-vs-code-plugin) and [Grok Build](#grok-build).
 
 ## Claude VS Code Plugin
 
@@ -172,3 +172,85 @@ result, never the output. The engine reports through kamilog instead, at
   kept
 
 A dry run prints the same lines under the `dry` badge and touches nothing.
+
+## Grok Build
+
+Places a **payload** (`AGENTS.md` and the plugin folders, from the Grok
+exporters) into an existing `.grok/` folder, and enables its plugins with a
+text edit of `config.toml`. The terminal `grok` plugins go in
+`GROK_FOLDER`; the Agents Window plugins go in `CURSOR_FOLDER`, and only with
+`--agents-window`, because `~/.cursor/` also belongs to the Cursor editor.
+
+`grok plugin enable` cannot do this step: it refuses a plugin not installed
+through `grok plugin install`, so the placed plugins are enabled by text.
+
+### Implementers
+
+| implementer | grok folder | cursor folder | payload from |
+|---|---|---|---|
+| `place_grok_payload` (`cli/grok/build/place.py`, run by `grok build`; Python) | `GROK_FOLDER`, default `$GROK_HOME` or `~/.grok` | `CURSOR_FOLDER`, default `~/.cursor`, `--agents-window` only | payload folder from the export stage |
+| `place-payload-into-grok-folder.ps1` (Windows installer, run by `install-grok.cmd` from `src\`; PowerShell) | `%USERPROFILE%\.grok` | `%USERPROFILE%\.cursor` (assumed) | `payload\` beside `src\` |
+| `install-grok.sh` (Linux installer; bash and `python3`) | `$GROK_HOME` or `$HOME/.grok` | `$HOME/.cursor`, `--agents-window` only | payload extracted to a temp folder |
+
+The config edit is plain text in all 3, with no TOML library: `tomllib` is
+absent from older `python3`, so `install-grok.sh` must run without it. Every
+byte outside the inserted span stays, as for `settings.json`.
+
+### Payload
+
+```text
+PAYLOAD/
+├── AGENTS.md                      # Chat + Coder, surface grok
+├── plugins/NAME/                  # .grok-plugin/plugin.json, skills/
+└── window/
+    ├── user-rules.md              # Chat + Coder, surface grok-window
+    └── plugins/NAME/              # .cursor-plugin/plugin.json, skills/
+```
+
+### Steps
+
+Each step runs after the last passes; a failure before step 2 writes nothing.
+
+1. preflight: check the whole payload and `config.toml` before any write
+2. `AGENTS.md`: create; back up and replace when it differs; leave when equal
+3. each `plugins/NAME`: swap atomically into `GROK_FOLDER/plugins/`; other
+   plugins untouched
+4. `config.toml`: text edit, below
+5. only with `--agents-window`: swap each `window/plugins/NAME` into
+   `CURSOR_FOLDER/plugins/local/`; copy `user-rules.md` beside `AGENTS.md` as
+   `kaye-user-rules.md`; print the paste step (User Rules live in the Agents
+   Window UI, not on disk)
+6. when `~/.claude/CLAUDE.md` exists and `[compat.claude] agents` is not
+   `false`, print the 2 lines to add to `~/.grok/config.toml`. Grok loads
+   that file too, so both prompts reach it; the installer never changes
+   that setting
+
+A second run over the same payload reports `unchanged` throughout, writes
+nothing, and makes no `.bak`. A changed `AGENTS.md` makes a new `.bak` each
+run. `--dry-run` reports every verdict and writes nothing.
+
+### Config Edit
+
+`config.toml` is edited as text. The plugins are enabled by adding their
+names to `enabled` under `[plugins]`; a name in `disabled` stays off, and
+the installer warns.
+
+| situation | edit |
+|---|---|
+| no file, or blank | write `[plugins]` with `enabled` |
+| no `[plugins]` table | append it at the end |
+| table without `enabled` | insert the key under the header |
+| `enabled` array, 1 line or many | append the missing names |
+| name in `disabled` | leave it, warn |
+| inline table, dotted key, or unreadable | change nothing, print the lines to add |
+
+Comments, line endings and a BOM stay as they are. The golden vectors every
+implementer must pass are `tests/cli/grok-config-merge-vectors.json`: Python,
+the Linux script and PowerShell all bind to them.
+
+### Differences
+
+The Agents Window gets no tool names, because xAI documents none: its prompt
+is the `grok-window` surface, with Lack text where a tool would be named.
+The Windows path for `~/.cursor` is assumed, not documented, and is checked
+in real clients only.

@@ -37,8 +37,8 @@ Three things are therefore absent by design — a corpus file, an
 `abbrs.json`, and any `register_blueprint()` call. Absence is the contract,
 not a gap to fill.
 
-The engine does ship one registered set of its own: the 6 built-in render
-profiles (`claude`, `claude-vsc`, `continue`, `hermes`, `comfy`, `codex`) and the affordance variants they name, registered into
+The engine does ship one registered set of its own: the 8 built-in render
+profiles (`claude`, `claude-vsc`, `continue`, `hermes`, `comfy`, `codex`, `grok`, `grok-window`) and the affordance variants they name, registered into
 `render_profile_registry` and `variant_registry` when `kaye_engine.prompt`
 is imported. They describe platform targets, not corpus content.
 
@@ -85,6 +85,7 @@ no fallback; a `glossary-*` group takes its glossary's consumer:
 | `set_repo_version` | entry-point | the repo's own version string, the version segment of every release asset name |
 | `setup_claude_cli` | entry-point | |
 | `setup_codex_cli` | entry-point | |
+| `setup_grok_cli` | entry-point | |
 | `setup_hermes_cli` | entry-point | |
 
 ## Domain Model
@@ -144,25 +145,13 @@ unknown name raises `ValueError`.
 
 Rendering takes a `sparseness` parameter governing how runs of blank lines
 collapse, from `-1` (whole output on one line) through `99` (no trimming);
-descriptor sidecars always render at `-1`. Blank lines inside a fenced code
-block or a tag block (`<name>` to `</name>`, each on its own line; fences win
-over tags) are exempt, via the shared `compute_fenced_line_mask`
-(`kaye_engine/prompt/md_fence.py`) used by `apply_sparseness`, the heading
-parser, and the per-source blank-line cleanup in `load_corpus_tree`.
-Corpus comments never render: `load_corpus_tree` runs `strip_comment_blocks`
-(`kaye_engine/prompt/md_comment.py`) per source, dropping line-anchored
-`<!-- ... -->` comments outside fences and tag blocks. The generated-by
-comment (`render/comment.py`: `blueprint: NAME`, `Kaye Engine vX`, plus
-lines from `register_comment_line()`) is appended at render time and is the
-only comment a render carries.
-
-`render_prompt()` renders the tree unsparse, applies
-`apply_dynamic_substitutions()`, then applies the caller's `sparseness` last,
-so substituted blank lines obey the same policy. Since the real `sparseness`
-is hidden meanwhile, the comment's compact form (one `↵`-joined line iff
-`sparseness == -1`) travels as the `is_comment_compact` keyword.
-`BlueprintRegistry.content()` fills an empty `display_name` from
-`blueprint.meta.display_name`, else its explicit fallback, else `""`.
+descriptor sidecars always render at `-1`. Fenced code blocks and tag blocks
+(`<name>` to `</name>`; fences win over tags) are exempt, through the shared
+`compute_fenced_line_mask` (`kaye_engine/prompt/md_fence.py`). Corpus
+comments are stripped at load; the generated-by comment, appended at render
+time, is the only comment a render carries. `render_prompt()` applies dynamic
+substitutions before `sparseness`, so substituted blank lines obey the same
+policy.
 
 Sidecars split by usage. *Descriptor* sidecars (`{description}`,
 `{when_to_use}`, `{globs}`) are blueprint metadata and never render; every
@@ -182,83 +171,41 @@ siblings at every level, `IMAGE` is the composite `POST_ORDER | REVERSE_ORDER
 gates whether a negative prompt can be rendered. Q.v. [sidecar node
 documentation](docs/sidecar-doc.md).
 
-`affordance_registry`/`variant_registry` form a two-level model: an
-`Affordance` is a capability family, a `Variant` one implementation of it,
-registered via `register_affordance(canonical_name, remark)` then
-`register_variant(canonical_name, affordance_name, remark)` (an unregistered
-affordance raises `KeyError`). Each carries a `remark`, a short verb-first
-description that is its documentation, listed by `affordance` and `variant`.
-Each variant derives
-`[{name}] Usage` (checkmarked when present) and `[{name}] Lack` (when
-absent) sidecars; each affordance derives `[{name}] Usage` (at least one
-variant present) and `[{name}] Fallback` (every variant absent, ≥1
-registered). Q.v. [affordance documentation](docs/sidecar-doc.md#affordance).
+`affordance_registry`/`variant_registry` form a two-level model. A variant
+derives `[{name}] Usage` (present) and `[{name}] Lack` (absent) sidecars; an
+affordance derives `Usage` and `Fallback` (at least one variant present) and
+`Lack` (every variant absent, at least 1 registered). Q.v. [affordance
+documentation](docs/sidecar-doc.md#affordance).
 
-Every **rendering command** (list and flags in [AGENTS.md](AGENTS.md)) shares one parent
-parser and one aux function, `build_render_profile_parent_parser`/
-`resolve_render_profile` (`kaye_engine/cli/render_profile_parser.py`), which
-returns one `RenderProfile` by merging each `--surface` profile (from
-`render_profile_registry`; the option is omitted when it is empty) with one
-built from the explicit
-flags via `RenderProfile.merge()`. `--variant`/`--conditional-sidecar` union
-with what `--surface` derives; `--reverse-order` ORs into `mode` before the
-merge, because `mode` is scalar and would otherwise be clobbered. An omitted
-flag keeps the subcommand's own `--comment`/`--sparseness` default. The
-resolved profile travels as one `render_profile=` object through every
-`claude` export chain and `skill`, reaching `Exportable.content()` as
-`profile=`; a default `RenderProfile()` is a no-op under
+A rendering command merges each `--surface` profile with one built from the
+explicit flags through `RenderProfile.merge()`. `--variant` and
+`--conditional-sidecar` union with what the surface derives;
+`--reverse-order` ORs into `mode` before the merge, since `mode` is scalar
+and would be clobbered. A default `RenderProfile()` is a no-op under
 `merge()`, so a registry entry's own `render_profile` still applies. Q.v.
-[Claude documentation](docs/claude-doc.md) and [render profile
-documentation](docs/render-profile-doc.md).
+[render profile documentation](docs/render-profile-doc.md).
 
 ### CLI Flag Surface
 
-`apply_verbosity_arg` (`cli/verbosity.py`) sets the level on `kaye-engine`
-and resets each descendant logger to `NOTSET`, so every engine logger
-follows `-v`/`-q`/`-V`/`-Q`. Short letters are project-wide (rule in
-[AGENTS.md](AGENTS.md)); long-only by collision or choice: `--comment`/
-`--no-comment`, `--flat` and `--affordance` (`variant`), `--no-version`
-(`claude plugin`), `--output-file` (`export-json`), and the `blueprint
-preview` options. `skill` keeps `-a` for `--all`; `-z/--zip` is
-hand-duplicated per parser; `-n` is `--dry-run` on every write command.
+Short letters are project-wide (rule in [AGENTS.md](AGENTS.md)); long-only by
+collision or choice: `--comment`/`--no-comment`, `--flat` and `--affordance`
+(`variant`), `--no-version` (`claude plugin`), `--output-file`
+(`export-json`), and the `blueprint preview` options.
 
-Not every printing command takes the render-profile options:
-`export-json` uses a hardcoded `RenderProfile`; `dynamic-substitution` and
-`glossary` print raw registry content; `sync-open-webui-skills` renders per
-skill with no exposed profile; `affordance`/`variant`/`render-profile` are
-list-only; `blueprint preview` takes only the comment parent parser, since
-it renders a preview tree, not a prompt.
+Not every printing command takes the render-profile options: `export-json`
+hardcodes a `RenderProfile`, `dynamic-substitution` and `glossary` print raw
+registry content, `sync-open-webui-skills` exposes no profile, the registry
+listings are list-only, and `blueprint preview` takes only the comment
+toggle.
 
-List commands share `cli/list_view.py` and one flag set: `-r/--regex`,
-`-c/--columns`, `-l/--long`, `-N/--names-only`, `-f/--format
-table|tsv|json`, `-C/--no-color`. A TTY gets an aligned table, banner
-(`print_banner`) and color (kamilog's `AnsiRenderer`); a pipe gets bare
-names, tsv, or json. An empty registry logs one `NOTE`
-(`note_empty_registry_for_cli`), not the corpus `ERROR` pair. `blueprint
-show` follows the same rule; `-F/--field` prints one field raw.
+List commands share `cli/list_view.py`: a TTY gets an aligned table, banner,
+and color; a pipe gets bare names, tsv, or json.
 
-`-n/--dry-run` (`cli/dry_run.py`) is a shared parent parser plus a run-wide
-switch (`enable_dry_run()`, `is_dry_run()`) that stamps the `dry` badge on
-every logger in `_LOGGER_NAMES`. Writers keep their deed lines
-(`kaye_engine/deed.py`) and skip only the filesystem call; zip exports log
-one `create_zip` line with size `n/a`. `sync-open-webui-skills` threads
-`is_dry_run` as a parameter instead.
-
-Every text-file writer goes through `write_text_if_changed`
-(`cli/file_write.py`): a missing file takes `create_file`, an identical one
-a `SKIP`-level line (level 16, shown from `-vv`) and no write, a differing
-one `owr_file`. The compare runs under a dry run too, so the dry verdict
-equals the live one. A `FrontmatterDoc` subclass names its command's logger
-in `_logger`. Zip archives are not byte-reproducible and always overwrite;
-`save_blueprint` is a logger-less library API with a plain write.
-
-Deeds stamp a native badge on success (`new`, `owr`, `mv`, `cp`, `del`;
-none for config deeds or failures), led by the run-wide badge. An export
-that builds in a temp folder then copies out runs 2 phases, build inside
-`tmp_deeds(ROOT)` (successes drop to `DEBUG`, badge `tmp`, `ROOT` shown as
-`<tmp>`) and publish inside `tmp_roots(ROOT)` (masks only). A zip export
-logs one `create_zip` line per archive: the plugin line at `DONE`, skill
-lines at `-v`.
+`-n/--dry-run` (`cli/dry_run.py`) is a run-wide switch: writers keep their
+deed lines (`kaye_engine/deed.py`) and skip only the filesystem call;
+`sync-open-webui-skills` threads `is_dry_run` as a parameter instead. The
+write-if-changed compare runs under a dry run too, so the dry verdict equals
+the live one. Zip archives are not byte-reproducible and always overwrite.
 
 Dynamic nodes (today's date, the abbreviation glossaries) auto-attach to
 every tree at load time; an authored `(name)` heading, at any depth, fixes
@@ -274,69 +221,40 @@ unconditionally. Q.v. [dynamic node
 documentation](docs/dynamic-content-doc.md) and [abbreviation
 collection documentation](docs/abbrs-doc.md).
 
-## Public API
-
 `kaye_engine` re-exports most registering APIs of the Registration Policy
-table (`__all__` in `kaye_engine/__init__.py`; affordance, variant, and
-exportable-entry registration live in submodules), plus `PACKAGE_NAME`,
-`KAYE_ENGINE_DISPLAY_NAME`, `LOGGER_NAME`, `AbbrData`,
-`DynamicSubstitution`, and `StringDynamicSubstitution`. `get_abbr_data`,
-`get_abbr_glossary`, and `get_blueprint` live in `kaye_engine.abbr_collection`
-and `kaye_engine.prompt`; `Exportable`, `exportable_registry`,
-`register_exportable_entry`, and `get_exportable` in `kaye_engine.exportable`.
+table; affordance, variant, and exportable-entry registration live in
+submodules.
 
 A consumer package calls `register_consumer(display_name, canonical_name,
 version)` before registering any exportable; the kebab `canonical_name` is
-its plugin name and its installed distribution name, whose metadata fills
-the manifest. A console command's setup names one entry consumer
-(`set_entry_consumer`), which owns the process-wide CLI identity, and calls
-`setup_claude_cli(...)`/`setup_codex_cli(...)`/`setup_hermes_cli(...)`,
-whose Chat, Coder, and soul names are optional. The marketplace is named
-after the repo (`set_repo_name`) and lists one plugin per consumer holding
-an exportable (`get_plugin_consumers()`). A consumer console script builds
-on `register_cli_main_parser(package_name, program_name)`, sharing one
-`--help` text. Q.v. [prompt documentation](docs/prompt-doc.md) and
-[Claude documentation](docs/claude-doc.md#setup-for-consumer-packages).
+its plugin name and installed distribution name, whose metadata fills the
+manifest. A console command's setup names one entry consumer
+(`set_entry_consumer`) and calls the `setup_*_cli` of each platform it serves,
+whose Chat, Coder, and soul names are optional. The marketplace is named after
+the repo (`set_repo_name`) and lists one plugin per consumer holding an
+exportable. A consumer console script builds on
+`register_cli_main_parser(package_name, program_name)`. Q.v. [prompt
+documentation](docs/prompt-doc.md) and [Claude
+documentation](docs/claude-doc.md#setup-for-consumer-packages).
 
-Every subcommand reading the corpus or exportables calls a setup guard
-(`check_corpus_setup_for_cli()`, or `check_setup_for_claude_cli()` for
-`claude`) that logs an error when no corpus tree or blueprint is loaded; the
-list-only `affordance`, `variant`, `render-profile` and
-`dynamic-substitution` take none, and `dynamic-node` loads an empty tree
-itself. The Claude guard also exits 1 with no consumer registered. The entry
-consumer and Chat/Coder names are enforced by their getters
-(`get_consumer_display_name()`, `get_consumer_canonical_name()`,
-`get_consumer_version()`, `get_claude_chat_exportable()`,
-`get_claude_merged_coder_exportable()`), which log `logger.critical` and
-raise `SystemExit(1)` when unset or unregistered, so `None` never reaches
-path, manifest, or prompt building.
+Every subcommand reading the corpus or exportables calls a setup guard that
+logs an error when none is loaded. The entry consumer and Chat/Coder names are
+enforced by their getters, which log `logger.critical` and raise
+`SystemExit(1)`, so `None` never reaches path, manifest, or prompt building.
 
 ## Blueprint API Verbs
 
-Every blueprint function takes exactly one input type and returns exactly
-one output type: no format sniffing, no union inputs, no mode flag that
-changes the output type. A verb names one kind of operation everywhere:
+Every blueprint function takes exactly one input type and returns exactly one
+output type: no format sniffing, union inputs, or mode flag changing the
+output type. A verb names one kind of operation everywhere: `parse` (text),
+`decode`/`encode` (dict), `load`/`save` (JSON file), `dump` (JSON text),
+`validate`, `resolve`/`trace` (direct/transitive dependencies),
+`merge`/`diff`, `show`, `preview`, `render`.
 
-| verb | meaning | functions |
-|---|---|---|
-| parse | text → `Blueprint` | `parse_blueprint_tree`, `parse_blueprint_json` |
-| decode / encode | dict ↔ `Blueprint` | `decode_blueprint`, `encode_blueprint` |
-| load / save | JSON file ↔ `Blueprint` | `load_blueprint`, `save_blueprint` |
-| dump | `Blueprint` → JSON text | `dump_blueprint` |
-| validate | same `Blueprint`, or `ValueError` | `validate_blueprint` |
-| resolve / trace | direct / transitive dependencies as values | `resolve_dependencies`, `trace_dependencies` |
-| merge / diff | two blueprints → one / their node difference | `merge_blueprints`, `diff_blueprints` |
-| show | read one field or a summary | `show_blueprint`, `show_description`, `show_when_to_use`, `show_description_and_when_to_use`, `show_globs`, `show_dependencies` |
-| preview | preview tree | `preview_blueprint`, `preview_blueprint_without_dependencies`, `preview_selection` |
-| render | prompt | `render_prompt`, `render_prompt_without_dependencies` |
-
-The CLI (`kaye_engine/cli/blueprint/`) only composes these. Format
-detection (JSON when the first non-blank character is `{`, otherwise a
-preview tree) lives in `aux_input.py`, never in the API; a registered name
-renders through its registry entry (`BlueprintRegistry.resolve_profile()`),
-a blueprint read from stdin renders plain. `run_cmd` turns a `ValueError`,
-`KeyError`, or `FileNotFoundError` into one critical log line and exit
-code 1.
+The CLI (`cli/blueprint/`) only composes these. Format detection (JSON when
+the first non-blank character is `{`, else a preview tree) lives in
+`aux_input.py`, never in the API. A registered name renders through its
+registry entry; a blueprint read from stdin renders plain.
 
 ## Repository Layout
 
@@ -351,7 +269,7 @@ kaye_engine/
 ├── deed.py            fixed-wording file/dir action lines
 ├── exportable/        Exportable base, exportable_registry, image-prompt subset
 ├── skill/             agent-neutral Skill document, folder/.zip writers
-└── cli/               one leaf per subcommand (blueprint/, claude/, codex/,
+└── cli/               one leaf per subcommand (blueprint/, claude/, codex/, grok/,
                        skill/, continue_ai/, hermes/, open_webui/,
                        github_release/, github_marketplace/, ~)
                        plus shared helpers: list_view.py, file_write.py,
@@ -373,9 +291,11 @@ surface, logger), and the template exporters in
 `cli/plugin_platform/export.py` run the shared steps (pick consumers, read
 package metadata, write manifest, export skills, list entries, write the
 marketplace). `ClaudePlatform` (`cli/claude/platform.py`) and
-`CodexPlatform` (`cli/codex/platform.py`) are the 2 platforms; the
-`claude` and `codex` exporters are thin wrappers over the templates, and
-`build-github-marketplace` runs both into one repo root.
+`CodexPlatform` (`cli/codex/platform.py`), `GrokPlatform`
+(`cli/grok/platform.py`) and `GrokWindowPlatform`
+(`cli/grok/window_platform.py`) are the 4 platforms; the `claude`, `codex`
+and `grok` exporters are thin wrappers over the templates, and
+`build-github-marketplace` runs all 4 into one repo root.
 
 `build-github-release-assets OUTPUT` writes every release asset in one run:
 a Desktop plugin zip per plugin consumer, the Windows and Linux VS Code
@@ -391,6 +311,9 @@ into `~/.claude/` by one algorithm, specified in [Installer
 Algorithm](docs/installer-algorithm-doc.md#claude-vs-code-plugin):
 `generate_vs_code_payload` (stage 1, `vs_code/payload.py`) knows nothing of
 `~/.claude`; `place_vs_code_payload` (stage 2, `place.py`) places it.
+The Grok target places into `~/.grok` (`$GROK_HOME`), and into `~/.cursor`
+only with `--agents-window`; it shares the placing helpers in `cli/placing.py`
+and is specified in the same document.
 `settings.json` is edited as text (`settings_text.py`), never re-serialized;
 `install.sh` embeds that module verbatim, the PowerShell script ports it.
 `export_vs_code_extension` renders stage 1 into a temp folder, always live

@@ -34,6 +34,7 @@ from kaye_engine.prompt.blueprint import BlueprintRegistry, create_blueprint
 from kaye_engine.prompt.prompt_corpus_loader import clear_corpus_tree
 
 from tests.cli.claude.plugin_consumers_test import _FakeMetadata
+from tests.cli.grok_release_helper import fake_grok_release
 from tests.cli.github_release_installer_windows_test import fake_payload
 from kaye_engine.cli.github_release import installer_stage
 from tests.consumer_helper import isolated_consumers, isolated_repo
@@ -60,7 +61,7 @@ def _two_consumers():
         "lib-skill": _entry("lib-skill", "pkg-one"),
         "app-skill": _entry("app-skill", "pkg-two"),
     }
-    with isolated_consumers(), isolated_repo(), patch.dict(
+    with fake_grok_release(), isolated_consumers(), isolated_repo(), patch.dict(
         exportable_registry, entries, clear=True
     ), patch.object(package_meta, "metadata") as meta_mock, patch.object(
         installer_stage, "generate_vs_code_payload", fake_payload
@@ -106,6 +107,12 @@ class TestBuildGithubRelease:
             "pkg-one-1.1.0-claude-system-prompt-coder.md",
             "pkg-one-1.1.0-claude-vsc-installer-Win.zip",
             "pkg-one-1.1.0-claude-vsc-installer-linux.run",
+            "pkg-one-1.1.0-grok-installer-Win.zip",
+            "pkg-one-1.1.0-grok-installer-linux.run",
+            "pkg-one-1.1.0-grok-system-prompt-chat.md",
+            "pkg-one-1.1.0-grok-system-prompt-coder.md",
+            "pkg-one-1.1.0-grok-window-system-prompt-chat.md",
+            "pkg-one-1.1.0-grok-window-system-prompt-coder.md",
         ]
 
     def test_prompt_files_hold_the_chat_and_the_coder_prompt(_, tmp_path):
@@ -232,6 +239,12 @@ class TestBuildGithubRelease:
             "pkg-one-1.1.0-claude-system-prompt-coder.md",
             "pkg-one-1.1.0-claude-vsc-installer-Win.zip",
             "pkg-one-1.1.0-claude-vsc-installer-linux.run",
+            "pkg-one-1.1.0-grok-installer-Win.zip",
+            "pkg-one-1.1.0-grok-installer-linux.run",
+            "pkg-one-1.1.0-grok-system-prompt-chat.md",
+            "pkg-one-1.1.0-grok-system-prompt-coder.md",
+            "pkg-one-1.1.0-grok-window-system-prompt-chat.md",
+            "pkg-one-1.1.0-grok-window-system-prompt-coder.md",
         ):
             assert name in caplog.text
 
@@ -293,6 +306,25 @@ class TestGetReleaseAssetName:
             get_release_asset_name(ASSET_VSC_INSTALLER, os_name=OS_LINUX)
             == "pkg-one-1.1.0-claude-vsc-installer-linux.run"
         )
+
+    @pytest.mark.parametrize(
+        "kwargs, expected",
+        [
+            (
+                {"asset_type": "grok-installer", "os_name": "linux"},
+                "pkg-one-1.1.0-grok-installer-linux.run",
+            ),
+            (
+                {
+                    "asset_type": "grok-window-system-prompt",
+                    "prompt_variant": "coder",
+                },
+                "pkg-one-1.1.0-grok-window-system-prompt-coder.md",
+            ),
+        ],
+    )
+    def test_grok_assets(_, kwargs, expected):
+        assert get_release_asset_name(**kwargs) == expected
 
     def test_chat_system_prompt(_):
         assert (

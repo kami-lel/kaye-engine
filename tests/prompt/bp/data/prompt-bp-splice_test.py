@@ -31,6 +31,8 @@ lack content
 affordance usage content
 ## {[Claude Tool:TestFamily] Fallback}
 fallback content
+## {[Claude Tool:TestFamily] Lack}
+affordance lack content
 ## {plain}
 plain content
 ### {nested}
@@ -46,6 +48,7 @@ USAGE = ("Section", "{[Claude Tool:TestVariant] Usage}")
 LACK = ("Section", "{[Claude Tool:TestVariant] Lack}")
 FAM_USAGE = ("Section", "{[Claude Tool:TestFamily] Usage}")
 FALLBACK = ("Section", "{[Claude Tool:TestFamily] Fallback}")
+FAM_LACK = ("Section", "{[Claude Tool:TestFamily] Lack}")
 PLAIN = ("Section", "{plain}")
 NESTED = ("Section", "{plain}", "{nested}")
 OTHER_PLAIN = ("Other", "{plain}")
@@ -92,14 +95,29 @@ class TestVariants:
             variants=("Claude Tool:TestVariant",),
         )
 
-        assert _bits(out) == {SECTION, USAGE, FAM_USAGE}
+        assert _bits(out) == {SECTION, USAGE, FAM_USAGE, FALLBACK}
 
     def test_absent(_, registered_test_variant):
         out = splice_sidecars(
             _selection(SECTION), conditional_sidecars=(), variants=()
         )
 
-        assert _bits(out) == {SECTION, LACK, FALLBACK}
+        assert _bits(out) == {SECTION, LACK, FAM_LACK}
+
+    def test_any_variant_present(_, registered_test_variant):
+        register_variant(
+            "Claude Tool:TestOther", "Claude Tool:TestFamily"
+        )
+        try:
+            out = splice_sidecars(
+                _selection(SECTION),
+                conditional_sidecars=(),
+                variants=("Claude Tool:TestOther",),
+            )
+        finally:
+            variant_registry.pop("Claude Tool:TestOther", None)
+
+        assert _bits(out) == {SECTION, LACK, FAM_USAGE, FALLBACK}
 
     def test_affordance_without_variants_never_spliced(_):
         out = splice_sidecars(

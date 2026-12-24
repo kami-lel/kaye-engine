@@ -9,17 +9,21 @@ marketplace and enable its plugins; follows
 """
 
 import json
-import logging
-import os
-import shutil
-import uuid
-from datetime import datetime
+# kept for the placing tests, which patch os and shutil through this module
+import os  # noqa: F401
+import shutil  # noqa: F401
 from pathlib import Path
 
 import kamilog
-from kaye_engine.badge import NEW_BADGE, OWR_BADGE, DEL_BADGE, UNDO_BADGE
+from kaye_engine.badge import NEW_BADGE
 from kaye_engine.cli.claude import LOGGER_CLAUDE_NAME
 from kaye_engine.cli.dry_run import is_dry_run
+from kaye_engine.cli.placing import (
+    fail,
+    place_file,
+    place_folder,
+    replace_via_temp,
+)
 from kaye_engine.cli.claude.vs_code.settings_text import (
     MARKETS_KEY,
     PLUGINS_KEY,
@@ -35,7 +39,7 @@ logger = kamilog.getLogger(LOGGER_CLAUDE_NAME)
 # constants  ###################################################################
 _MARKETPLACE_JSON = Path(".claude-plugin") / "marketplace.json"
 _SETTINGS_KEYS = (MARKETS_KEY, PLUGINS_KEY)
-_BOM = "\ufeff"
+_BOM = "﻿"
 
 
 # Public API  ##################################################################
@@ -95,9 +99,9 @@ def place_vs_code_payload(payload_folder, claude_folder):
                 claude.mkdir(parents=True)
 
     logger.enter("merge CLAUDE.md")
-    _place_prompt(payload / "CLAUDE.md", claude / "CLAUDE.md")
+    place_file(logger, payload / "CLAUDE.md", claude / "CLAUDE.md")
     logger.enter("swap marketplace folder " + market)
-    _place_marketplace(payload / market, claude / market)
+    place_folder(logger, payload / market, claude / market)
     logger.enter("merge settings.json")
     try:
         _merge_settings(
@@ -116,8 +120,7 @@ def place_vs_code_payload(payload_folder, claude_folder):
 
 # Auxiliaries  #################################################################
 def _fail(message):
-    logger.critical(message)
-    raise SystemExit(1)
+    fail(logger, message)
 
 
 def _load_text(text, path):
@@ -133,21 +136,6 @@ def _load_json(path):
     except (OSError, ValueError) as err:
         _fail("{} is not valid JSON: {}".format(path, err))
     return _load_text(text, path)
-
-
-def _long(path):
-    """
-    :return: ``path`` as an extended-length path on Windows, so a deep
-            tree passes MAX_PATH; unchanged elsewhere
-    """
-    if os.name != "nt":
-        return path
-    full = os.path.abspath(path)
-    if full.startswith("\\\\?\\"):
-        return full
-    if full.startswith("\\\\"):
-        return "\\\\?\\UNC\\" + full[2:]
-    return "\\\\?\\" + full
 
 
 def _read_manifest(path, market):
@@ -192,162 +180,6 @@ def _read_settings(path):
     return text, has_bom
 
 
-def _replace_via_temp(path, data):
-    """
-    write ``data`` (bytes) to a sibling temp file, then rename it over
-    ``path``; both steps are logged, and skipped under a dry run
-    """
-    tmp = path.with_name("{}.tmp-{}".format(path.name, uuid.uuid4().hex[:8]))
-    try:
-        with track(logger).create_tmp(tmp):
-            if not is_dry_run():
-                tmp.write_bytes(data)
-        with track(logger).mv_file(tmp, path) as moved:
-            moved.level = logging.DEBUG
-            if not is_dry_run():
-                os.replace(tmp, path)
-    except OSError as err:
-        tmp.unlink(missing_ok=True)
-        _fail("could not write {}: {}".format(path, err))
-
-
-def _unique_backup(claude_md):
-    stamp = datetime.now().strftime("%Y%m%d%H%M%S")
-    bak = claude_md.with_name("{}.{}.bak".format(claude_md.name, stamp))
-    count = 1
-    while bak.exists():
-        count += 1
-        bak = claude_md.with_name(
-            "{}.{}-{}.bak".format(claude_md.name, stamp, count)
-        )
-    return bak
-
-
-def _place_prompt(src, dest):
-    data = src.read_bytes()
-    if not dest.exists():
-        with track(logger).create_file(dest):
-            _replace_via_temp(dest, data)
-        return
-    if dest.read_bytes() == data:
-        logger.skip("unchanged " + str(dest))
-        return
-
-    bak = _unique_backup(dest)
-    with track(logger).cp_file(dest, bak):
-        if not is_dry_run():
-            shutil.copy2(dest, bak)
-    with track(logger).owr_file(dest):
-        _replace_via_temp(dest, data)
-
-
-def _tree_files(root):
-    return sorted(p.relative_to(root) for p in root.rglob("*") if p.is_file())
-
-
-def _diff_trees(src, dest):
-    """
-    :return: files the swap adds, changes and removes, as three sorted lists
-            of paths relative to the tree root; read-only
-    :rtype: tuple[list[Path], list[Path], list[Path]]
-    """
-    new = _tree_files(src)
-    old = _tree_files(dest) if dest.exists() else []
-    added = [f for f in new if f not in old]
-    removed = [f for f in old if f not in new]
-    changed = [
-        f for f in new
-        if f in old and (src / f).read_bytes() != (dest / f).read_bytes()
-    ]
-    return added, changed, removed
-
-
-def _log_tree_diff(market, added, changed, removed):
-    """
-    log one ``DEBUG`` line per file the swap touches, then a count line
-    """
-    for rel in added:
-        logger.debug("add " + rel.as_posix(), badges=NEW_BADGE)
-    for rel in changed:
-        logger.debug("change " + rel.as_posix(), badges=OWR_BADGE)
-    for rel in removed:
-        logger.debug("remove " + rel.as_posix(), badges=DEL_BADGE)
-    logger.debug(
-        "{}: {} added, {} changed, {} removed".format(
-            market, len(added), len(changed), len(removed)
-        )
-    )
-
-
-def _place_marketplace(src, dest):
-    added, changed, removed = _diff_trees(src, dest)
-    if dest.exists() and not (added or changed or removed):
-        logger.skip("unchanged " + str(dest))
-        return
-
-    _log_tree_diff(dest.name, added, changed, removed)
-    deed = track(logger).owr_file if dest.exists() else track(logger).create_dir
-    with deed(dest):
-        _swap_in(src, dest)
-
-
-def _swap_in(src, dest):
-    """
-    copy ``src`` to a sibling temp folder, move any old ``dest`` aside,
-    rename the copy into place, delete the old; on an error the old folder
-    comes back and the temp folder goes; every step is logged, and skipped
-    under a dry run
-    """
-    token = uuid.uuid4().hex[:6]
-    tmp = dest.with_name("{}.n-{}".format(dest.name, token))
-    old = dest.with_name("{}.o-{}".format(dest.name, token))
-    had_old = dest.exists()
-    try:
-        with track(logger).create_tmp(tmp):
-            if not is_dry_run():
-                shutil.copytree(_long(src), _long(tmp))
-        if had_old:
-            with track(logger).mv_file(dest, old) as aside:
-                aside.level = logging.DEBUG
-                if not is_dry_run():
-                    os.replace(_long(dest), _long(old))
-        try:
-            with track(logger).mv_file(tmp, dest) as placed:
-                placed.level = logging.DEBUG
-                if not is_dry_run():
-                    os.replace(_long(tmp), _long(dest))
-        except OSError:
-            if had_old and not is_dry_run() and old.exists():
-                os.replace(_long(old), _long(dest))
-                logger.caution(
-                    "restore old marketplace folder: {} -> {}".format(
-                        old, dest
-                    ),
-                    badges=UNDO_BADGE,
-                )
-            raise
-    except OSError as err:
-        if not is_dry_run():
-            shutil.rmtree(_long(tmp), ignore_errors=True)
-        _fail(
-            "could not replace marketplace folder, is a file in it open "
-            "in another program? {}".format(err)
-        )
-    if had_old:
-        with track(logger).del_dir(old) as dropped:
-            dropped.level = logging.DEBUG
-            if not is_dry_run():
-                try:
-                    shutil.rmtree(_long(old))
-                except OSError as err:
-                    # a handle held elsewhere: the swap stands, step 4 runs
-                    logger.warning(
-                        "could not delete {}, remove it later: {}".format(
-                            old, err
-                        )
-                    )
-
-
 def _merge_settings(path, text, has_bom, name, plugins, market_folder):
     folder = str(market_folder.resolve())
     result = merge_settings_text(text, name, plugins, folder)
@@ -371,7 +203,7 @@ def _merge_settings(path, text, has_bom, name, plugins, market_folder):
         logger.info("add {} to settings.json".format(item), badges=NEW_BADGE)
     data = ((_BOM if has_bom else "") + result.text).encode("utf-8")
     with track(logger).save_config(path):
-        _replace_via_temp(path, data)
+        replace_via_temp(logger, path, data)
 
 
 def _verify_merge(text, path, name, plugins, folder):

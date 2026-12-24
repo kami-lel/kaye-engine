@@ -14,7 +14,7 @@ flowchart TD
     D -->|read through| M["Blueprint.meta"]
     A -->|found by| N["RenderMode.NEGATIVE"]
     C -->|spliced by name| P["conditional_sidecars"]
-    C -->|derived names| AF["Affordance: Usage, Fallback"]
+    C -->|derived names| AF["Affordance: Usage, Fallback, Lack"]
     C -->|derived names| V["Variant: Usage, Lack"]
     V -->|switched by| VF["variants"]
     AF -->|switched by| VF
@@ -208,7 +208,7 @@ Name the sidecars in a render profile's `conditional_sidecars`, a plain collecti
 render_prompt(bp, profile=RenderProfile(conditional_sidecars=("avoid",)))
 ```
 
-There is no fixed set of conditional names: any `{name}` heading can be requested this way, reserved descriptor names included. The profile field, its merging, and its CLI flag are in [`render-profile-doc.md`](render-profile-doc.md#conditional-sidecars). The `{[Claude:...]}` sidecars, and the Claude export surfaces that include them, are in [`claude-doc.md`](claude-doc.md).
+There is no fixed set of conditional names: any `{name}` heading can be requested this way, reserved descriptor names included. The profile field, its merging, and its CLI flag are in [`render-profile-doc.md`](render-profile-doc.md#conditional-sidecars). The `{[Claude:...]}` sidecars, and the Claude export surfaces that include them, are in [`claude-doc.md`](claude-doc.md). The `Grok:` variants and the `[for Grok]` and `[for Grok Window]` identity markers are in [`grok-doc.md`](grok-doc.md#surface).
 
 
 
@@ -305,14 +305,15 @@ register_affordance("ask-user-question", "ask multiple-choice questions")
 
 ### Affordance Sidecars
 
-An affordance derives two sidecar names from its `canonical_name`:
+An affordance derives three sidecar names from its `canonical_name`:
 
 | Sidecar | Property | Checkmarked when |
 | --- | --- | --- |
 | `{[canonical_name] Usage}` | `usage_sidecar_name` | at least one of its variants is present |
-| `{[canonical_name] Fallback}` | `fallback_sidecar_name` | it has at least one variant, and every one is absent |
+| `{[canonical_name] Fallback}` | `fallback_sidecar_name` | at least one of its variants is present |
+| `{[canonical_name] Lack}` | `lack_sidecar_name` | it has at least one variant, and every one is absent |
 
-An affordance with no registered variant never fires either. Author them in the corpus as described in [Affordance and Variant Sidecars in `corpus-doc.md`](corpus-doc.md#affordance-and-variant-sidecars).
+An affordance with no registered variant never fires any. Author them in the corpus as described in [Affordance and Variant Sidecars in `corpus-doc.md`](corpus-doc.md#affordance-and-variant-sidecars).
 
 
 
@@ -429,13 +430,13 @@ Author them in the corpus as described in [Affordance and Variant Sidecars in `c
 Turn the route on with a render profile's `variants` field, which lists the variants present on the target. Its three states:
 
 - `None`: off, no affordance or variant sidecar is considered (the default)
-- `()`: on, with every variant absent, so every `Lack` and `Fallback` sidecar applies
+- `()`: on, with every variant absent, so every `Lack` sidecar applies
 - `("A", "B")`: on, with `A` and `B` present
 
 `splice_sidecars()` turns the present variants into a map from each derived sidecar name to a boolean:
 
 - per registered variant: `Usage` is `True` iff the variant is present, and `Lack` is the negation
-- per registered affordance: `Usage` is `True` iff *any* of its variants is present, and `Fallback` is `True` iff it has at least one variant and *all* of them are absent
+- per registered affordance: `Usage` and `Fallback` are `True` iff *any* of its variants is present, and `Lack` is `True` iff it has at least one variant and *all* of them are absent
 
 A sidecar is spliced in when its name matches either this map or `conditional_sidecars`, and its parent is selected. The field, its merging with `--surface`, and the CLI flag are in [`render-profile-doc.md`](render-profile-doc.md#variants).
 
@@ -475,9 +476,9 @@ prompt = render_prompt(
 With only `Claude:TodoWrite` present:
 
 - the variant `Claude:TodoWrite` fires its `Usage` sidecar, not its `Lack`
-- the affordance `Claude:TodoWrite` fires its `Usage`, having one present variant, never its `Fallback`
+- the affordance `Claude:TodoWrite` fires its `Usage`, and its `Fallback`, having one present variant, never its `Lack`
 - `ask_user_input_v0` and `AskUserQuestion` are both absent, so each fires its `Lack` sidecar
-- the affordance `ask-user-question` fires its `Fallback`, and not its `Usage`, having no present variant
+- the affordance `ask-user-question` fires its `Lack`, and not its `Usage` or `Fallback`, having no present variant
 
 
 

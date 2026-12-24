@@ -61,6 +61,7 @@ merge.
 | `kaye_engine/cli/` | `tests/cli/` |
 | `kaye_engine/cli/blueprint/` | `tests/cli/blueprint/` (drives the real parsers over a small inline corpus; `aux_input_test.py`, `aux_output_test.py` for the helpers) |
 | `kaye_engine/cli/codex/` | `tests/cli/codex/`, `tests/cli/cli_main_test.py`, `tests/cli/flag_letter_test.py` |
+| `kaye_engine/cli/grok/` | `tests/cli/grok/`, `tests/cli/cli_main_test.py`, `tests/cli/dry_run_test.py` |
 | `kaye_engine/cli/continue_ai/` | `tests/cli/continue_ai/` |
 | `kaye_engine/cli/hermes/` | `tests/cli/hermes/` |
 | `kaye_engine/cli/open_webui/` | `tests/cli/open_webui/` |
@@ -152,14 +153,9 @@ siblings under `kaye-engine`, so a single-logger call leaves the rest at the
 default. A new engine logger must be named `kaye-engine.<part>`; it then
 inherits the level with no further wiring.
 
-Every `claude`, `codex` and `hermes` subcommand needs each consumer
-package to call `register_consumer(display_name, canonical_name, version)`
-and the console command's setup to call `set_entry_consumer(canonical_name)`
-first, plus `setup_claude_cli(...)`, `setup_codex_cli(...)` or
-`setup_hermes_cli(...)` respectively, whose names are optional: a subcommand
-needing an unset one exits 1. On a bare checkout the getters log
-`logger.critical` and raise `SystemExit(1)`: expected, not a bug. Getter
-list in [CONTEXT.md](CONTEXT.md).
+`claude`, `codex`, `grok` and `hermes` subcommands exit 1 on a bare checkout,
+with no consumer registered and set up: expected, not a bug. Setup sequence in
+[CONTEXT.md](CONTEXT.md).
 
 ## Code Conventions
 
@@ -276,6 +272,7 @@ After meaningful changes, keep these in sync:
     [docs/claude-doc.md](docs/claude-doc.md)
   - the `codex` subcommands, the `PluginPlatform` design, and
     `build-github-marketplace`: [docs/codex-doc.md](docs/codex-doc.md)
+  - the `grok` subcommands and `grok build`: [docs/grok-doc.md](docs/grok-doc.md)
   - the `continue` export: [docs/continue-doc.md](docs/continue-doc.md)
   - the `hermes` export: [docs/hermes-doc.md](docs/hermes-doc.md)
   - how a payload is placed into `.claude/`, registered and enabled, by the

@@ -13,6 +13,15 @@ from kaye_engine.cli.claude.plugin.export_zip import export_plugin_as_zip
 from kaye_engine.cli.claude.plugin_marketplace_name import (
     check_setup_for_claude_cli,
 )
+from kaye_engine.cli.file_write import write_text_if_changed
+from kaye_engine.cli.grok.build.payload import generate_grok_payload
+from kaye_engine.cli.grok.exportable_name import (
+    get_grok_chat_exportable,
+    get_grok_merged_coder_exportable,
+)
+from kaye_engine.cli.grok.user_prompt.export import (
+    generate_grok_user_system_prompt,
+)
 from kaye_engine.cli.claude.user_prompt.export import (
     export_user_system_prompt_file,
 )
@@ -20,9 +29,13 @@ from kaye_engine.cli.plugin_platform.consumers import get_plugin_consumers
 from kaye_engine.cli.dry_run import (
     apply_dry_run_arg,
     build_dry_run_parent_parser,
+    is_dry_run,
 )
 from kaye_engine.cli.github_release.asset_name import (
     ASSET_DESKTOP_PLUGIN,
+    ASSET_GROK_INSTALLER,
+    ASSET_GROK_SYSTEM_PROMPT,
+    ASSET_GROK_WINDOW_SYSTEM_PROMPT,
     ASSET_SYSTEM_PROMPT,
     ASSET_VSC_INSTALLER,
     OS_LINUX,
@@ -31,6 +44,12 @@ from kaye_engine.cli.github_release.asset_name import (
     PROMPT_CODER,
     get_release_asset_name,
     get_release_asset_stem,
+)
+from kaye_engine.cli.github_release.grok_installer_linux import (
+    build_grok_linux_installer,
+)
+from kaye_engine.cli.github_release.grok_installer_windows import (
+    build_grok_windows_installer,
 )
 from kaye_engine.cli.github_release.installer_linux import (
     build_linux_installer,
@@ -45,6 +64,7 @@ from kaye_engine.cli.render_profile_parser import (
     build_render_profile_parent_parser,
     resolve_render_profile,
 )
+from kaye_engine.deed import track
 
 __all__ = ("register_github_release_parser",)
 
@@ -69,6 +89,12 @@ writes into OUTPUT, for a release workflow to attach to a GitHub Release:
 - the User System Prompt as 2 .md files to paste by hand, for users who
   install through a marketplace: -chat (Chat Blueprint) and -coder (Chat +
   Coder Blueprint), rendered as 'claude user-system-prompt' and its -c
+
+- the Grok Build installer for Windows (.zip) and for Linux (.run), each
+  placing every plugin consumer's plugin into ~/.grok, and the Agents
+  Window half on --agents-window (surfaces grok and grok-window)
+- the Grok prompts to paste by hand: -chat and -coder for the terminal
+  (surface grok), and 2 more for the Agents Window (surface grok-window)
 
 each file is named REPO-VERSION-TYPE[-X].ext from the repo name
 and version the consumer project registered; the default consumer's name
@@ -95,6 +121,30 @@ def _resolve_installer_render_profile(args):
     vsc_args = copy.copy(args)
     vsc_args.surface = [_INSTALLER_SURFACE]
     return resolve_render_profile(vsc_args, default_show_comment=True)
+
+
+def _resolve_grok_render_profile(args, surface, *, default_show_comment):
+    """
+    :return: the render profile of one Grok ``surface``, keeping the other
+            render flags, whatever surface the zips take
+    :rtype: RenderProfile
+    """
+    grok_args = copy.copy(args)
+    grok_args.surface = [surface] if surface else None
+    return resolve_render_profile(
+        grok_args, default_show_comment=default_show_comment
+    )
+
+
+def _export_grok_prompt_file(path, *, use_coder, render_profile):
+    content = generate_grok_user_system_prompt(
+        use_coder=use_coder, render_profile=render_profile
+    )
+    if not path.parent.is_dir():
+        with track(logger).create_dir(path.parent):
+            if not is_dry_run():
+                path.parent.mkdir(parents=True, exist_ok=True)
+    write_text_if_changed(logger, path, content)
 
 
 # pylint: disable=missing-function-docstring
@@ -167,6 +217,32 @@ def register_github_release_parser(cli_subparser):  ############################
             )
         ]
 
+        grok_prompts = [
+            (
+                get_release_asset_name(asset_type, prompt_variant=variant),
+                surface,
+                variant == PROMPT_CODER,
+            )
+            for asset_type, surface in (
+                (ASSET_GROK_SYSTEM_PROMPT, "grok"),
+                (ASSET_GROK_WINDOW_SYSTEM_PROMPT, "grok-window"),
+            )
+            for variant in (PROMPT_CHAT, PROMPT_CODER)
+        ]
+        grok_installers = [
+            (
+                get_release_asset_name(ASSET_GROK_INSTALLER, os_name=os_name),
+                build,
+            )
+            for os_name, build in (
+                (OS_WINDOWS, build_grok_windows_installer),
+                (OS_LINUX, build_grok_linux_installer),
+            )
+        ]
+        # an unset Grok exportable exits 1 before any write
+        get_grok_chat_exportable()
+        get_grok_merged_coder_exportable()
+
         # prompts first: an unset Chat exportable exits 1 before any write
         for name, use_coder in prompts:
             export_user_system_prompt_file(
@@ -186,6 +262,24 @@ def register_github_release_parser(cli_subparser):  ############################
         installer_profile = _resolve_installer_render_profile(args)
         for name, build in installers:
             build(args.output / name, render_profile=installer_profile)
+        for name, surface, use_coder in grok_prompts:
+            _export_grok_prompt_file(
+                args.output / name,
+                use_coder=use_coder,
+                render_profile=_resolve_grok_render_profile(
+                    args, surface, default_show_comment=False
+                ),
+            )
+        grok_profile = _resolve_grok_render_profile(
+            args, None, default_show_comment=True
+        )
+        for name, build in grok_installers:
+            build(
+                args.output / name,
+                lambda folder: generate_grok_payload(
+                    folder, render_profile=grok_profile
+                ),
+            )
         logger.done(
             "build github release assets in {}:\n{}".format(
                 args.output,
@@ -193,6 +287,8 @@ def register_github_release_parser(cli_subparser):  ############################
                     [name for _c, name in plugins]
                     + [name for name, _c in prompts]
                     + [name for name, _b in installers]
+                    + [name for name, _s, _c in grok_prompts]
+                    + [name for name, _b in grok_installers]
                 ),
             )
         )

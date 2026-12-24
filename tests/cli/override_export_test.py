@@ -33,6 +33,7 @@ from kaye_engine.repo import set_repo_name, set_repo_version
 
 from tests.cli.claude.plugin_consumers_test import _FakeMetadata
 from tests.cli.github_release_installer_windows_test import fake_payload
+from tests.cli.grok_release_helper import fake_grok_release
 from tests.consumer_helper import isolated_consumers, isolated_repo
 from tests.corpus_helper import load_corpus_from_sources
 
@@ -49,7 +50,7 @@ def _library_and_overrider():
     disable_dry_run()
     clear_corpus_tree()
     load_corpus_from_sources(["# R\n"])
-    with isolated_consumers(), isolated_repo(), patch.object(
+    with fake_grok_release(), isolated_consumers(), isolated_repo(), patch.object(
         package_meta, "metadata"
     ) as meta_mock, patch.object(
         installer_stage, "generate_vs_code_payload", fake_payload

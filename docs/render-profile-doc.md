@@ -183,11 +183,11 @@ See [Sidecar Node Documentation](sidecar-doc.md#conditional-sidecars) for the no
 
 ## Variants
 
-`variants` switches on the affordance sidecars: `Usage`, `Lack`, and `Fallback`. List the variants available on the target, and the engine picks the matching sidecars:
+`variants` switches on the affordance sidecars: `Usage`, `Fallback`, and `Lack`. List the variants available on the target, and the engine picks the matching sidecars:
 
 - a listed variant includes its `Usage` sidecar
 - an unlisted variant includes its `Lack` sidecar
-- an affordance includes its `Usage` sidecar when any of its variants is listed, otherwise its `Fallback` sidecar
+- an affordance includes its `Usage` and `Fallback` sidecars when any of its variants is listed, otherwise its `Lack` sidecar
 
 ```python
 render_prompt(bp, profile=RenderProfile(variants=("Claude:TodoWrite",)))
@@ -196,7 +196,7 @@ render_prompt(bp, profile=RenderProfile(variants=("Claude:TodoWrite",)))
 The field has three states:
 
 - `None`: off, affordance sidecars are ignored (default)
-- `()`: on, with every variant absent, so every `Lack` and `Fallback` sidecar applies
+- `()`: on, with every variant absent, so every `Lack` sidecar applies
 - `("A", "B")`: on, with `A` and `B` present
 
 See [Affordance Documentation](sidecar-doc.md#checkmark-evaluation) for how the sidecars are derived. Conditional sidecars and variants share one step before the tree walk, and both require the sidecar's parent to be checkmarked.
@@ -311,7 +311,7 @@ Calling `render_prompt(bp, profile=...)` or `render_prompt_without_dependencies(
 
 A **surface** is a named render target, such as `claude` or the VS Code extension. Surfaces support different tools, so one corpus should render differently for each. A surface with Bash access gets the Bash usage sidecar, and one without does not.
 
-Kaye Engine ships 6 surfaces (`claude`, `claude-vsc`, `continue`, `hermes`, `comfy`, `codex`), registered with a remark when `kaye_engine.prompt` is imported. Each is a `RenderProfile` in `render_profile_registry` that lists that surface's `variants` and `conditional_sidecars`. List them with their descriptions, and add `-l` to show each profile's variants and sidecars in full; `--help` has the flags:
+Kaye Engine ships 8 surfaces (`claude`, `claude-vsc`, `continue`, `hermes`, `comfy`, `codex`, `grok`, `grok-window`), registered with a remark when `kaye_engine.prompt` is imported. Each is a `RenderProfile` in `render_profile_registry` that lists that surface's `variants` and `conditional_sidecars`. List them with their descriptions, and add `-l` to show each profile's variants and sidecars in full; `--help` has the flags:
 
 ```bash
 kaye-engine render-profile

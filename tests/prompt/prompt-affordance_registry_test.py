@@ -7,6 +7,7 @@ Unit Tests (using pytest) for:
 - register_variant()
 - Affordance.usage_sidecar_name
 - Affordance.fallback_sidecar_name
+- Affordance.lack_sidecar_name
 - Variant.usage_sidecar_name
 - Variant.lack_sidecar_name
 """
@@ -183,6 +184,21 @@ class TestSidecarNames:
         assert (
             affordance.fallback_sidecar_name
             == "[Claude Tool:FamilyFallback] Fallback"
+        )
+
+    def test_affordance_lack_sidecar_name(
+        _, registered_names, registered_affordance_names
+    ):
+        entry = _register(
+            "Claude Tool:TestAffLack", "Claude Tool:FamilyAffLack"
+        )
+        registered_names.append(entry.canonical_name)
+        registered_affordance_names.append(entry.affordance_name)
+
+        affordance = affordance_registry[entry.affordance_name]
+        assert (
+            affordance.lack_sidecar_name
+            == "[Claude Tool:FamilyAffLack] Lack"
         )
 
     def test_affordance_usage_sidecar_name(

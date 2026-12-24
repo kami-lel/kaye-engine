@@ -29,6 +29,7 @@ BUILTIN_AFFORDANCES = {
             "Claude:AskUserQuestion": "ask selectable-option question",
             "Hermes:clarify": "ask question, get decision",
             "Codex:request_user_input": "ask user for input",
+            "Grok:ask_user_question": "ask multiple-choice question",
         },
     ),
     "file-edit": (
@@ -42,6 +43,7 @@ BUILTIN_AFFORDANCES = {
             "Hermes:write_file": "write or overwrite file",
             "Hermes:patch": "find-and-replace edit in file",
             "Codex:apply_patch": "edit files with a patch",
+            "Grok:search_replace/write~": "edit files: search_replace, write",
         },
     ),
     "task-tracking": (
@@ -54,6 +56,7 @@ BUILTIN_AFFORDANCES = {
             ),
             "Hermes:todo_list": "track multi-step task list",
             "Codex:update_plan": "keep step-by-step plan",
+            "Grok:todo_write": "keep session to-do list",
         },
     ),
     "file-delivery": (
@@ -76,6 +79,7 @@ BUILTIN_AFFORDANCES = {
             "Hermes:read_terminal": "read in-app terminal pane",
             "Hermes:close_terminal": "hide process terminal tab",
             "Codex:shell": "run shell command",
+            "Grok:run_terminal_command": "run shell command",
         },
     ),
     "agent": (
@@ -88,12 +92,14 @@ BUILTIN_AFFORDANCES = {
             "Claude:ccd_session~": "start and hand off sessions",
             "Claude:ccd_session_mgmt~": "list, edit, stop sessions",
             "Hermes:delegate_task": "spawn isolated subagents",
+            "Grok:spawn_subagent~": "spawn and resume subagents",
         },
     ),
     "plan-mode": (
         "plan before editing",
         {
             "Claude:Enter/ExitPlanMode": "toggle planning mode",
+            "Grok:enter/exit_plan_mode": "toggle planning mode",
         },
     ),
     "worktree": (
@@ -109,6 +115,7 @@ BUILTIN_AFFORDANCES = {
             "Claude:CodeRemote~": "manage remote repos and triggers",
             "Claude:ScheduledTasks~": "manage scheduled local tasks",
             "Hermes:cronjob_manage": "schedule and manage cron jobs",
+            "Grok:scheduler~": "schedule recurring prompts",
         },
     ),
     "memory": (
@@ -120,6 +127,7 @@ BUILTIN_AFFORDANCES = {
                 "memory_list"
             ),
             "Hermes:memory": "save durable facts across sessions",
+            "Grok:memory~": "search and read memory",
         },
     ),
     "places-map-display": (
@@ -255,12 +263,22 @@ BUILTIN_AFFORDANCES = {
             "Hermes:web_search": "search the web",
             "Hermes:web_extract": "extract page or PDF content",
             "Codex:web_search": "search the web",
+            "Grok:web~": "search and fetch web pages",
         },
     ),
     "email-management": (
         "read and send email",
         {
             "Claude:Gmail": "use Gmail",
+        },
+    ),
+    "spreadsheet": (
+        "read and write spreadsheets",
+        {
+            "Claude:GoogleSheets~": (
+                "read and write Google Sheets: get_spreadsheet, "
+                "get_values, update_values, append_values, +5 more"
+            ),
         },
     ),
     "getting-things-done": (
@@ -314,6 +332,7 @@ BUILTIN_AFFORDANCES = {
             "Hermes:skills_list": "list available skills",
             "Hermes:skill_view": "load skill content and files",
             "Hermes:skill_manage": "create, patch, delete skills",
+            "Grok:skill": "read a skill's SKILL.md",
         },
     ),
     "design-sync": (
@@ -338,6 +357,7 @@ BUILTIN_AFFORDANCES = {
         "stream background events",
         {
             "Claude:Monitor": "stream process events",
+            "Grok:monitor": "stream process events",
         },
     ),
     "file-search": (
@@ -345,6 +365,7 @@ BUILTIN_AFFORDANCES = {
         {
             "Claude:FileSearch~": "glob and grep local files",
             "Hermes:search_files": "search contents or find files by name",
+            "Grok:grep/list_dir~": "search contents, list folders",
         },
     ),
     "tool": (
@@ -354,6 +375,7 @@ BUILTIN_AFFORDANCES = {
             "Hermes:tool_search": "search deferred tool catalog",
             "Hermes:tool_describe": "load deferred tool schema",
             "Hermes:tool_call": "invoke deferred tool",
+            "Grok:search_tool/use_tool": "find and call MCP tools",
         },
     ),
     "user-message": (
@@ -423,6 +445,7 @@ BUILTIN_AFFORDANCES = {
         "read IDE diagnostics",
         {
             "Claude:getDiagnostics": "read editor errors and warnings",
+            "Grok:lsp": "read language server results",
         },
     ),
     "app-management": (
@@ -483,6 +506,12 @@ BUILTIN_AFFORDANCES = {
             "Hermes:apply_layout": "apply saved layout preset",
             "Hermes:desktop_project": "create or switch Projects",
             "Hermes:read_window_below": "identify window behind app",
+        },
+    ),
+    "image-generation": (
+        "generate and edit images",
+        {
+            "Grok:image_gen~": "generate and edit images",
         },
     ),
     "git": (

@@ -2,11 +2,13 @@
 export.py
 
 define ``get_github_marketplace_name``, ``export_github_marketplace`` --
-one repo root both Claude and Codex add by URL
+one repo root Claude, Codex and Grok add by URL
 """
 
 from kaye_engine.cli.claude.platform import CLAUDE_PLATFORM
 from kaye_engine.cli.codex.platform import CODEX_PLATFORM
+from kaye_engine.cli.grok.platform import GROK_PLATFORM
+from kaye_engine.cli.grok.window_platform import GROK_WINDOW_PLATFORM
 from kaye_engine.cli.plugin_platform import export as platform_export
 from kaye_engine.repo import get_repo_name
 
@@ -23,11 +25,19 @@ __all__ = (
 MARKETPLACE_PLATFORMS = (
     (CLAUDE_PLATFORM, "plugins/claude"),
     (CODEX_PLATFORM, "plugins/codex"),
+    (GROK_PLATFORM, "plugins/grok"),
+    (GROK_WINDOW_PLATFORM, "plugins/grok-window"),
 )
 
 # the only root entries the command writes; any other root file, eg
 # README.md, belongs to the repo's owner
-OWNED_PATHS = (".claude-plugin", ".agents", "plugins")
+OWNED_PATHS = (
+    ".claude-plugin",
+    ".agents",
+    ".grok-plugin",
+    ".cursor-plugin",
+    "plugins",
+)
 
 _NAME_SUFFIX = "-marketplace"
 
